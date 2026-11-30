@@ -5,7 +5,7 @@ description: Build or edit the demo-day slide deck in slides/deck.md using the l
 
 # Demo deck
 
-The deck supports a live demo. The demo is the show; slides only set it up and close it. Default length is **5 slides**. Add a slide only if someone asks.
+The deck supports a live demo. The demo is the show; slides only set it up and close it. The deck is **6 slides** (the demo itself happens in the app, not on a slide). Add a slide only if someone asks.
 
 Source of truth: `slides/deck.md` (Markdown, one slide per `---` block). Layouts: `slides/templates/README.md` and the images in `slides/templates/layouts/`. The designed deck is a Claude Slides deck whose source is in `slides/designed/` (`deck.css` holds the Further Study look; one HTML file per slide). Keep `deck.md` and `slides/designed/slides/` saying the same words. Gamma with the **Further Study** template is the fallback: paste `deck.md`.
 
@@ -17,15 +17,16 @@ Before writing or changing any slide:
 2. Show the user the slide plan as a short table (slide, job, proposed layout file) and **ask which template they want for each slide**. Offer your pick first, plus one alternative. Never choose a layout silently, even for a one-slide edit.
 3. Only write once they've confirmed. If they add a template, add a row to the templates README.
 
-## The 5-slide shape
+## The deck's shape
 
-| # | Job | Default layout |
+| # | Job | Layout |
 | --- | --- | --- |
 | 1 | Cover: name, one-line promise, team | `01-cover` |
 | 2 | Problem: why a phone call still hurts, and how other AI callers fail | `19-claim-with-list` |
-| 3 | How it works: the pause-and-ping loop as a diagram | `16-timeline` |
-| 4 | Live demo: act break, then switch to the app | `04-act-divider-dark` |
-| 5 | What's next: three numbered next steps and where to try it | `20-next-steps` |
+| 3 | Competitors: what each does when stuck, and who asks mid-call | comparison table (no template match) |
+| 4 | How it works: the pause-and-ping loop from the user's side | `16-timeline` |
+| 5 | Under the hood: the services behind one call and the pause loop | `09-diagram-plate` |
+| 6 | What's next: three numbered next steps and where to try it | `20-next-steps` |
 
 ## Content rules
 

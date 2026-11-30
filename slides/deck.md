@@ -24,7 +24,24 @@ You're in class. The office only takes calls.
 
 ---
 
-<!-- slide 3 · layout: 16-timeline · header: HOW IT WORKS -->
+<!-- slide 3 · layout: comparison table (no template match) · header: COMPETITORS -->
+# No one else asks you mid-call.
+
+| | When it gets stuck | Asks you mid-call? |
+| --- | --- | --- |
+| Wajo | Hangs up | No |
+| Gemini | Makes you take over, live | No |
+| Meta Muse | Nothing published | Unknown |
+| Instinct | Pushes through without asking | No |
+| **Voca** | **Pauses, pings you, keeps the line open** | **Yes, one tap** |
+
+Based on what each product publicly offers, Nov 2026.
+
+> **Notes:** Other AI callers exist, and they all hit the same wall: the moment they're missing something. Wajo hangs up. Gemini hands the call back to you, live, out loud. Meta Muse hasn't published how it handles it. Instinct just pushes through without asking, which is how you end up booked at the wrong time. Voca is the only one that pauses, asks you with one tap, and keeps the business on the line. We also don't lock you into a device, and you choose per field what it may share.
+
+---
+
+<!-- slide 4 · layout: 16-timeline · header: HOW IT WORKS -->
 # Pause, don't hang up.
 
 1 **You set the goal** · "Move my doctor's appointment, before 3pm."
@@ -37,21 +54,23 @@ You're in class. The office only takes calls.
 
 ---
 
-<!-- slide 4 · layout: 04-act-divider-dark · header: DEMO -->
-# LIVE DEMO
+<!-- slide 5 · layout: 09-diagram-plate · header: UNDER THE HOOD -->
+# Five services, one held line.
 
-Part II · "Let's take a call."
+Web app (React · Vercel) → Backend (FastAPI · Railway · Supabase) → Vapi agent (speech · LLM · voice) → Twilio (phone network) → The business
 
-> **Notes:** Cue sheet. TODO(owner): fill in before rehearsal.
-> - Driver at the laptop: TODO. Phone playing the business: TODO.
-> - Scenario: TODO (e.g. book a table for 6 at 7pm; the "restaurant" offers 8pm to trigger the ping).
-> - Clicks: chat home → pick template → review card → Start → live transcript → ping card → tap reply → result and "what was shared".
-> - Say out loud when the ping arrives: "It's holding the line right now."
-> - Backup if the call fails: TODO (recorded run, or the live site with fake data at nu-outbound-call-agent-frontend.vercel.app/live).
+**When it's unsure · "Thanks for holding" every 15 s**
+1 The agent calls our ask_user tool
+2 Backend locks the call and saves the ping in under 0.5 s
+3 Realtime card and Web Push reach your laptop
+4 Your tap goes back to the agent as a message
+5 No reply in 45 s: a fallback you approved, or a polite goodbye
+
+> **Notes:** Under the hood, one call touches five services. The web app sends the brief to our FastAPI backend, which keeps everything in Supabase. The backend starts the call on Vapi, which handles speech, the language model and the voice, and Vapi dials out through Twilio. The interesting part is the pause. When the agent is unsure it calls a tool, ask_user. Our backend locks the call, saves the ping and answers in under half a second, so the agent can keep the receptionist company: "Thanks for holding." The ping reaches you through Supabase Realtime and Web Push. Your tap goes back to the agent as a message. If 45 seconds pass, it uses a fallback you approved or ends politely. Exactly one of those wins.
 
 ---
 
-<!-- slide 5 · layout: 20-next-steps · header: WHAT'S NEXT -->
+<!-- slide 6 · layout: 20-next-steps · header: WHAT'S NEXT -->
 # Where it goes next
 
 01 **Your calendar** · It checks your schedule and books into open slots.

@@ -1,6 +1,6 @@
 # Demo deck
 
-Five slides around a live demo. Edit [deck.md](deck.md) together through normal PRs; the layouts are in [templates/](templates/README.md).
+Six slides; the live demo happens in the app. Edit [deck.md](deck.md) together through normal PRs; the layouts are in [templates/](templates/README.md).
 
 ## How to edit
 
