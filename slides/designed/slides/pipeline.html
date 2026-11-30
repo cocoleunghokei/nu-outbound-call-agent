@@ -1,0 +1,28 @@
+<section id="pipeline" data-transition="fade">
+<svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="plblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="190"/></filter></defs><rect width="1920" height="1080" fill="#DCD5CB"/><g filter="url(#plblur)"><circle cx="1800" cy="60" r="420" fill="#B8C7D6" opacity="0.8"/><circle cx="160" cy="1060" r="400" fill="#E3A587" opacity="0.7"/></g></svg>
+<p class="hdr-l">Voca</p>
+<p class="hdr-r">Under the hood</p>
+<h2 class="title">Five services, one held line.</h2>
+<div class="flow">
+<div class="node"><h3 class="node-title">Web app</h3><p class="node-sub">React · Vercel</p></div>
+<x-connector class="flow-arrow" head="end"></x-connector>
+<div class="node key"><h3 class="node-title">Backend</h3><p class="node-sub">FastAPI · Railway · Supabase</p></div>
+<x-connector class="flow-arrow" head="end"></x-connector>
+<div class="node"><h3 class="node-title">Vapi agent</h3><p class="node-sub">Speech · LLM · voice</p></div>
+<x-connector class="flow-arrow" head="end"></x-connector>
+<div class="node"><h3 class="node-title">Twilio</h3><p class="node-sub">Phone network</p></div>
+<x-connector class="flow-arrow" head="end"></x-connector>
+<div class="node"><h3 class="node-title">The business</h3><p class="node-sub">Clinic, restaurant</p></div>
+</div>
+<div class="loop">
+<p class="loop-label">When it’s unsure · “Thanks for holding” every 15 s</p>
+<div class="loop-steps">
+<div><p class="ls-num">1</p><hr class="ls-rule"><p class="ls-text">The agent calls our ask_user tool</p></div>
+<div><p class="ls-num">2</p><hr class="ls-rule"><p class="ls-text">Backend locks the call and saves the ping in under 0.5 s</p></div>
+<div><p class="ls-num">3</p><hr class="ls-rule"><p class="ls-text">Realtime card and Web Push reach your laptop</p></div>
+<div><p class="ls-num">4</p><hr class="ls-rule"><p class="ls-text">Your tap goes back to the agent as a message</p></div>
+<div><p class="ls-num">5</p><hr class="ls-rule"><p class="ls-text">No reply in 45 s: a fallback you approved, or a polite goodbye</p></div>
+</div>
+</div>
+<aside>Under the hood, one call touches five services. The web app sends the brief to our FastAPI backend, which keeps everything in Supabase. The backend starts the call on Vapi, which handles speech, the language model and the voice, and Vapi dials out through Twilio. The interesting part is the pause. When the agent is unsure it calls a tool, ask_user. Our backend locks the call, saves the ping and answers in under half a second, so the agent can keep the receptionist company: “Thanks for holding.” The ping reaches you through Supabase Realtime and Web Push. Your tap goes back to the agent as a message. If 45 seconds pass, it uses a fallback you approved or ends politely. Exactly one of those wins.</aside>
+</section>
