@@ -1,11 +1,11 @@
 <!-- slide 1 · layout: 01-cover · header: none -->
-# [NAME]
+# Voca
 
 It calls for you. It pauses when it's unsure. It never hangs up.
 
-NU Launch Labs · Coco, Harper, Steve, Siddhi, Kevin
+NU Launch Labs · Coco, Harper, Steve, Lotto
 
-> **Notes:** Hi, we're [NAME]. Quick show of hands: who has a call they've been putting off because they're in class or at work all day? Booking a doctor, moving a reservation. That's what we built for. Five slides, then we'll take a real call live.
+> **Notes:** Hi, we're Voca. Quick show of hands: who has a call they've been putting off because they're in class or at work all day? Booking a doctor, moving a reservation. That's what we built for. Five slides, then we'll take a real call live.
 
 ---
 
@@ -62,4 +62,4 @@ Part II · "Let's take a call."
 
 Try it: nu-outbound-call-agent-frontend.vercel.app
 
-> **Notes:** That was one call. Next, three things. Calendar: it reads your schedule, so it can say "you have class then" before accepting. Voice takeover: for the moments you want to step in yourself. And caller ID from your own number, so businesses recognise you. Thanks. We're [NAME], and we'd love your questions.
+> **Notes:** That was one call. Next, three things. Calendar: it reads your schedule, so it can say "you have class then" before accepting. Voice takeover: for the moments you want to step in yourself. And caller ID from your own number, so businesses recognise you. Thanks. We're Voca, and we'd love your questions.

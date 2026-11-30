@@ -19,21 +19,6 @@ The designed version lives as a Claude Slides deck (on Coco's account; ask Coco 
 3. Match each card to the layout named in its comment (see `templates/layouts/`), then delete the comment.
 4. Move each `> **Notes:**` block into that card's speaker notes.
 
-## Open: the name
+## The name: Voca
 
-The deck says `[NAME]` until we pick. Candidates so far:
-
-| Name | Why |
-| --- | --- |
-| Hang Tight | What the agent says while it pings you |
-| HoldOn | Holds the line, "hold on, quick question" |
-| Holo | hold + hello |
-| Ollo | Sounds like "hello"; the OO reads like an open line |
-| Lino | From "line": keeps it open |
-| Paza | From "pause", our edge |
-| Kallo | From "call" |
-| Tali | From "talk": it talks so you don't have to |
-| Becko | From "beckon": calls you in when it needs you |
-| Pingo | ping + go |
-
-Add yours to the table. Once we pick, replace every `[NAME]` in `deck.md` in one PR.
+Picked Nov 30. Short, sounds like *voice*, easy to say on stage. Heads-up: an earlier voice-AI startup for call centers was called Voca.ai (bought by Snap around 2020), so expect a judge to mention it.

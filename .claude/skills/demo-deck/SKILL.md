@@ -37,7 +37,7 @@ Modelled on the CallGuard hack1984 deck (cocoleunghokei.github.io/CallGuard/hack
 - **Diagrams.** Show the real mechanism: numbered steps on a line, left to right, one short label each, with the one decision point called out ("Unsure? → ping you"). Use arrows (→) and real UI text (the actual ping wording), not abstract boxes.
 - **Speaker notes carry the story.** 60 to 120 words per slide, written to be said aloud. The demo slide's notes are a cue sheet: who drives, the exact scenario, what to click, and the backup if the live call fails.
 - **Facts come from the repo.** Pull claims from `docs/requirements.md`, `docs/PRD.md` and `docs/status.md`. Never invent numbers, users or quotes. If a slide wants a number we don't have, leave `TODO(owner)`.
-- **Name.** Use `[NAME]` until the team picks one (candidates in `slides/README.md`). When they pick, replace every `[NAME]` in one change.
+- **Name.** The product is **Voca**. The team on the cover is Coco, Harper, Steve and Lotto.
 
 ## Slide block format
 
