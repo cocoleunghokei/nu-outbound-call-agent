@@ -3,6 +3,7 @@ import './ChatHome.css'
 import { ReviewCard } from './ReviewCard'
 import { TemplateForm } from './TemplateForm'
 import { chatReducer, completedDraft, initialChatState, reviewOf, type ChatAction, type ChatContext } from './chat'
+import type { Interpreter } from './interpret'
 import { emptySession, reviewView, singleFlight, type SaveSession, type ServerCheck, type Starter } from './start'
 
 interface ChatHomeProps {
@@ -19,6 +20,11 @@ interface ChatHomeProps {
    * mode). The app opens the live screen from it.
    */
   onCallStarted?: (callId: string | null) => void
+  /**
+   * Reads a custom call's goal with the server's AI step, so the must-have and nice-to-have
+   * questions come with ideas about this request. Absent in demo mode; failures are ignored.
+   */
+  interpreter?: Interpreter
   /** Called when Start needs the profile first (ON-8); the app opens the onboarding form. */
   onProfileRequired?: () => void
   /** Rendered over the chat (the onboarding form), inside this screen's styles. */
@@ -31,7 +37,7 @@ interface ChatHomeProps {
  * the state and sends user actions. Visual design follows Harper's prototype
  * (`public/prototype/`).
  */
-export function ChatHome({ context, starter, modeNote = null, onCallStarted, onProfileRequired, overlay }: ChatHomeProps) {
+export function ChatHome({ context, starter, interpreter, modeNote = null, onCallStarted, onProfileRequired, overlay }: ChatHomeProps) {
   const [reducer] = useState(() => chatReducer(context))
   const [state, dispatch] = useReducer(reducer, context, initialChatState)
   const [text, setText] = useState('')
@@ -58,6 +64,28 @@ export function ChatHome({ context, starter, modeNote = null, onCallStarted, onP
     if (state.awaiting) input.current?.focus()
   }, [state.awaiting])
 
+  // Once a custom call has its goal, business and number, ask the server's AI step what the
+  // request implies. Not awaited by the chat: the plain questions are already on screen, and
+  // the ideas arrive as chips if and when they come. One ask per distinct draft.
+  const asked = useRef<string | null>(null)
+  const { goal, business_name, phone_e164, template_key } = state.draft
+  useEffect(() => {
+    if (!interpreter || state.stage !== 'collecting' || template_key !== null) return
+    if (!goal || !business_name || !phone_e164) return
+    const key = JSON.stringify([goal, business_name, phone_e164])
+    if (asked.current === key) return
+    asked.current = key
+    const generation = draftGeneration.current
+    void interpreter({ goal, business_name, phone_e164 })
+      .then((interpretation) => {
+        // Dropped if the user restarted, or asked for something else, while it was thinking.
+        if (interpretation && generation === draftGeneration.current && asked.current === key) {
+          dispatch({ type: 'interpreted', interpretation })
+        }
+      })
+      .catch(() => {}) // no key, rate limited or offline: the plain questions are enough
+  }, [interpreter, state.stage, goal, business_name, phone_e164, template_key])
+
   function onSubmit(event: FormEvent) {
     event.preventDefault()
     if (text.trim() === '') return
@@ -69,6 +97,7 @@ export function ChatHome({ context, starter, modeNote = null, onCallStarted, onP
   function act(action: ChatAction) {
     if (action.type === 'restart') {
       draftGeneration.current += 1
+      asked.current = null
       session.current = emptySession
       setServer(null)
     }
