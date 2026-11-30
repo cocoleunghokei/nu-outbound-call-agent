@@ -74,6 +74,18 @@ section.dark { background: var(--dusk); color: var(--paper); }
 .ls-rule { border-top: 2px solid var(--ember); margin-top: 8px; }
 .ls-text { font-size: 26px; line-height: 1.35; margin-top: 12px; color: var(--ink); }
 
+/* Trust: hero stat with mistake → fix rows */
+.trust-split { display: flex; gap: 112px; margin-top: 72px; }
+.hero-col { width: 520px; display: flex; flex-direction: column; justify-content: center; }
+.hero { font-size: 200px; font-weight: 400; line-height: 1; letter-spacing: -4px; color: var(--ember-text); }
+.hero-label { font-size: 30px; line-height: 1.35; margin-top: 24px; color: var(--ink); }
+.fixes { flex: 1; display: flex; flex-direction: column; }
+.fix { display: flex; align-items: center; gap: 32px; border-top: 2px solid rgba(42, 37, 34, 0.35); padding: 30px 0 34px; }
+.fix-words { flex: 1; }
+.fix-title { font-size: 32px; font-weight: 500; line-height: 1.2; color: var(--ink); }
+.fix-text { font-size: 26px; line-height: 1.35; margin-top: 6px; color: var(--ink-soft); }
+.fix-count { width: 200px; font-size: 34px; font-weight: 500; text-align: right; white-space: nowrap; color: var(--ember-text); }
+
 /* Next steps */
 .next { display: flex; flex-direction: column; justify-content: space-between; }
 .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 64px; }

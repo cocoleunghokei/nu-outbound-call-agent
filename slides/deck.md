@@ -70,7 +70,28 @@ Web app (React · Vercel) → Backend (FastAPI · Railway · Supabase) → Vapi 
 
 ---
 
-<!-- slide 6 · layout: 20-next-steps · header: WHAT'S NEXT -->
+<!-- slide 6 · layout: 13-big-stat-with-image (rows instead of the photo) · header: CAN YOU TRUST IT? -->
+# We caught its mistakes so you don't have to.
+
+**100%** of must-pass checks in our latest test calls, up from 91.7% two weeks earlier.
+
+**It said yes, but didn't tell you.** Now it has to record a decision before saying it. · 12 → 0
+
+**It booked the wrong year.** Plain code now checks every date, not the AI. · 83 → 0
+
+**It pretended to be you.** A hard rule: it always speaks as your assistant. · 2 → 0
+
+**It never hung up.** It now says goodbye, then ends the call. · 12 → 0
+
+Times it happened in our test calls, before → after the fix. Test runs Nov 18–30.
+
+> **Notes:** The scary part of an AI on the phone is that it makes things up. So before anyone used it, we ran it through fake calls with a scripted receptionist, 19 test runs, and scored every call against a list of rules it must never break. Here's what we caught. It would say "Friday at 2pm works" out loud but never tell the app, so you'd never know you were booked. It dated 83 offers in the wrong year. Twice it said "Yes, this is Alex" instead of admitting it's an assistant. And in every test run it never hung up. Our fix, again and again: the AI handles the conversation, but plain code checks the facts, the dates, the times and the rules. The latest runs pass 100% of the must-pass checks, up from 91.7%. It's not perfect yet: it still sometimes treats a deposit as a forbidden fee, and replies take about 3 seconds where we want 2.
+>
+> Source: the in-call eval history page (cocoleunghokei.github.io/nu-outbound-call-agent).
+
+---
+
+<!-- slide 7 · layout: 20-next-steps · header: WHAT'S NEXT -->
 # Where it goes next
 
 01 **Your calendar** · It checks your schedule and books into open slots.
