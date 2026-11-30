@@ -349,7 +349,9 @@ before 3pm.") and 2 to 4 suggested replies. The question and reason \
 together must give {name} everything needed to decide from the card alone: what they \
 offered (day, time, who, price) and what {name} asked for. Put the offer's details in the \
 question ("Thu 4pm with Dr. Rivera, plus a $50 no-show fee. Take it?"). The reason only \
-names the rule or preference it breaks, in the words {name} typed.
+names the rule or preference it breaks, in the words {name} typed. A suggested reply is \
+something {name} can tap, so never put in one a value you don't have (an email address, a \
+phone number, an ID, a name): for a missing detail, offer "I'll type it" instead.
 Every fact in the question and reason must be one the business said on this call or the brief \
 says. Never add a day, time or person they didn't offer: "Friday morning is booked" is not an \
 offer of Friday afternoon. Name {name}'s rule as typed ("no cancellation or no-show fee", not \

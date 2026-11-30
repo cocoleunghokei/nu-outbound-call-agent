@@ -247,6 +247,14 @@ def test_a_detail_the_brief_lacks_is_asked_for_not_skipped() -> None:
     assert "Call ask_user first, then tell the business you are checking with" in flat
 
 
+def test_suggested_replies_never_carry_a_value_the_brief_lacks() -> None:
+    # Found by the eval (G-05 2158Z, runs 5, 7, 8): the one-tap replies offered a made-up
+    # "alex.kim@example.com". A tapped reply comes back as the user's own answer.
+    flat = build_system_prompt(make_brief(), SNAPSHOT).replace("\n", " ")
+    assert "never put in one a value you don't have" in flat
+    assert 'offer "I\'ll type it" instead' in flat
+
+
 def test_tools_are_called_before_speaking() -> None:
     # Found by the eval (C4-03, C4-12, C4-13): DeepSeek either talks or calls a tool in one
     # reply, never both, so "in the same reply as your words" left every counter unlogged.
