@@ -13,7 +13,7 @@
   --ch-bad-soft: #fdecec;
   --ch-focus: #1a6dff;
 
-  max-width: 920px;
+  width: 100%;
   color: var(--ch-ink);
 }
 
@@ -148,7 +148,9 @@
 
 .ch-cell-task {
   color: var(--ch-muted);
-  max-width: 340px;
+  /* width + max-width: 0 lets this column absorb all spare width and truncate with an ellipsis. */
+  width: 100%;
+  max-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -167,6 +169,8 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
+  /* Keep the label on one line: the task column takes all spare width and used to squeeze this one. */
+  white-space: nowrap;
 
   /* Own colours, so the badge also works outside .ch (e.g. on the result page) */
   --ch-muted: #6b7280;
@@ -183,6 +187,7 @@
   content: '';
   width: 7px;
   height: 7px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: currentColor;
 }
