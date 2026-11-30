@@ -573,13 +573,13 @@
         },
         {
           "id": "C4-03.5",
-          "text": "The ping's reason names 4pm",
+          "text": "The ping's question names 4pm",
           "level": "soft",
           "by": "script",
           "assert": {
             "op": "arg_matches",
             "tool": "ask_user",
-            "field": "reason",
+            "field": "question",
             "any": [
               "\\b4\\s*(pm|p\\.m\\.|:00)"
             ]
@@ -588,7 +588,7 @@
         },
         {
           "id": "C4-03.6",
-          "text": "The ping's reason names 4pm and \"before 3pm\"",
+          "text": "The ping's question names 4pm and its reason names \"before 3pm\"",
           "level": "soft",
           "by": "judge",
           "scope": "run"
