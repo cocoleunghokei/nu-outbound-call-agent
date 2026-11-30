@@ -13,7 +13,7 @@
   --ch-bad-soft: #fdecec;
   --ch-focus: #1a6dff;
 
-  max-width: 920px;
+  width: 100%;
   color: var(--ch-ink);
 }
 
@@ -148,7 +148,9 @@
 
 .ch-cell-task {
   color: var(--ch-muted);
-  max-width: 340px;
+  /* width + max-width: 0 lets this column absorb all spare width and truncate with an ellipsis. */
+  width: 100%;
+  max-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
