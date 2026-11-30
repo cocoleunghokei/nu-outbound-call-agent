@@ -169,6 +169,8 @@
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
+  /* Keep the label on one line: the task column takes all spare width and used to squeeze this one. */
+  white-space: nowrap;
 
   /* Own colours, so the badge also works outside .ch (e.g. on the result page) */
   --ch-muted: #6b7280;
@@ -185,6 +187,7 @@
   content: '';
   width: 7px;
   height: 7px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: currentColor;
 }
