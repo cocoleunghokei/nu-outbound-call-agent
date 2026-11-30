@@ -8,7 +8,11 @@ Five slides around a live demo. Edit [deck.md](deck.md) together through normal 
 - Keep slides short (about 40 words). The notes carry the story.
 - With Claude Code, ask for a deck change and the `demo-deck` skill (`.claude/skills/demo-deck/`) applies these rules. It always asks which template to use before writing a slide.
 
-## How to build it in Gamma
+## The built deck
+
+The designed version lives as a Claude Slides deck (on Coco's account; ask Coco to share the link). Its source is in [designed/](designed/): `deck.json` (slide order, font), `deck.css` (the Further Study look: stone, ember, blue gradients, Hanken Grotesk) and one HTML file per slide with speaker notes in `<aside>`. When you change words in `deck.md`, change the matching slide in `designed/slides/` too, or ask Claude to sync them.
+
+## How to build it in Gamma instead
 
 1. Open the **Further Study** template in Gamma and choose *Use template*.
 2. Paste `deck.md`. Each `---` becomes a card.

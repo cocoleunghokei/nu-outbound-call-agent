@@ -18,7 +18,7 @@ You're in class. The office only takes calls.
 
 **They hand it back.** Others make you take over live, out loud.
 
-**So you wait.** And call back between classes.
+**So you wait.** And call back between classes, on hold.
 
 > **Notes:** Booking, cancelling, rescheduling: lots of businesses still only do it by phone, and only during the hours you're busy. AI callers exist, but when they hit something they don't know, like a time you didn't mention, they either hang up (Wajo) or make you take over the call yourself (Gemini). Neither works when you're sitting in a lecture. You can glance at your laptop, but you can't talk.
 
@@ -27,11 +27,11 @@ You're in class. The office only takes calls.
 <!-- slide 3 · layout: 16-timeline · header: HOW IT WORKS -->
 # Pause, don't hang up.
 
-1 **You set the goal** · "Move my doctor's appointment, before 3pm"
-2 **It calls with your context** · says it's an AI, asks for Thursday morning
-3 **Unsure? It holds the line** · "Let me check with Alex, one moment"
-4 **You get a ping** · "They offered Thu 4pm. You said before 3pm." [Accept 4pm] [Ask for Fri] [Decline]
-5 **The call carries on** · one tap, booked, with a summary of what it shared
+1 **You set the goal** · "Move my doctor's appointment, before 3pm."
+2 **It calls with your context** · Says it's an AI and that the call is transcribed.
+3 **Unsure? It holds the line** · "Let me check with Alex, one moment."
+4 **You get a ping** · They offered Thu 4pm. You said before 3pm. [Accept 4pm] [Ask for Fri]
+5 **The call carries on** · One tap. Booked, with a log of what it shared.
 
 > **Notes:** Here's the loop. You tell it the goal once, and it already knows your profile. It calls, and it's upfront that it's an AI and the call is transcribed. When the receptionist offers something that breaks your rules, it doesn't guess and it doesn't hang up. It says "one moment" and pings your laptop with the reason, not a score. You tap one button from your lecture and the call keeps going. If you don't answer in time, it only acts on a fallback you already approved, otherwise it ends politely and flags it for follow-up.
 

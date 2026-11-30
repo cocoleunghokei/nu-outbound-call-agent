@@ -7,7 +7,7 @@ description: Build or edit the demo-day slide deck in slides/deck.md using the l
 
 The deck supports a live demo. The demo is the show; slides only set it up and close it. Default length is **5 slides**. Add a slide only if someone asks.
 
-Source of truth: `slides/deck.md` (Markdown, one slide per `---` block). Layouts: `slides/templates/README.md` and the images in `slides/templates/layouts/`. The deck is built in Gamma with the **Further Study** template by pasting `deck.md`.
+Source of truth: `slides/deck.md` (Markdown, one slide per `---` block). Layouts: `slides/templates/README.md` and the images in `slides/templates/layouts/`. The designed deck is a Claude Slides deck whose source is in `slides/designed/` (`deck.css` holds the Further Study look; one HTML file per slide). Keep `deck.md` and `slides/designed/slides/` saying the same words. Gamma with the **Further Study** template is the fallback: paste `deck.md`.
 
 ## Always ask for templates first
 
