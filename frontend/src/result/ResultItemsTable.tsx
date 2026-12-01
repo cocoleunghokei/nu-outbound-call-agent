@@ -5,14 +5,14 @@ export interface ResultItemsTableProps {
   items: readonly ResultItem[]
   /** Index of the row whose transcript lines are highlighted, or null */
   selected: number | null
-  /** The user asked to see a row in the transcript. Not called for a row with no evidence. */
+  /** The user clicked a row to see it in the transcript. Not called for a row with no evidence. */
   onShow: (index: number, seqs: readonly number[]) => void
 }
 
 /**
  * What the user asked for next to what they got (PO-2). Rows that differ are tinted and show the
- * original struck through; rows that match show a check. A row the transcript backs has a
- * "Show in transcript" button.
+ * original struck through; rows that match show a check. A row the transcript backs is
+ * clickable and highlights its lines in the transcript.
  */
 export function ResultItemsTable({ items, selected, onShow }: ResultItemsTableProps) {
   if (items.length === 0) return null
@@ -29,8 +29,8 @@ export function ResultItemsTable({ items, selected, onShow }: ResultItemsTablePr
           const changed = isChange(item)
           const note = approvalNote(item)
           const classes = ['cr-row', changed ? 'cr-row-changed' : 'cr-row-ok', selected === index ? 'cr-row-sel' : '']
-          return (
-            <li key={`${item.label}-${index}`} className={classes.join(' ').trim()}>
+          const content = (
+            <>
               <span className="cr-row-what">{item.label}</span>
               <span className="cr-row-asked">
                 <span className="cr-sr">Asked: </span>
@@ -46,17 +46,24 @@ export function ResultItemsTable({ items, selected, onShow }: ResultItemsTablePr
                 {item.reason && <small>{item.reason}</small>}
                 {note && <small className={item.approvedBy === 'none' ? 'cr-row-warn' : ''}>{note}</small>}
                 {!item.verified && <small className="cr-unverified">Not found in transcript</small>}
-                {item.evidence.length > 0 && (
-                  <button
-                    type="button"
-                    className="cr-show"
-                    aria-pressed={selected === index}
-                    onClick={() => onShow(index, item.evidence)}
-                  >
-                    Show in transcript
-                  </button>
-                )}
               </span>
+            </>
+          )
+          return (
+            <li key={`${item.label}-${index}`} className={classes.join(' ').trim()}>
+              {item.evidence.length > 0 ? (
+                <button
+                  type="button"
+                  className="cr-row-body cr-row-link"
+                  aria-pressed={selected === index}
+                  onClick={() => onShow(index, item.evidence)}
+                >
+                  {content}
+                  <span className="cr-sr">. Show in transcript</span>
+                </button>
+              ) : (
+                <div className="cr-row-body">{content}</div>
+              )}
             </li>
           )
         })}

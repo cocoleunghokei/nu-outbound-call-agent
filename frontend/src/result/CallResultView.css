@@ -415,13 +415,16 @@
 }
 
 .cr-row {
+  border-top: 1px solid var(--cr-line);
+  font-size: 14px;
+}
+
+.cr-row-body {
   display: grid;
   grid-template-columns: 110px minmax(0, 1fr) 20px minmax(0, 1.3fr);
   gap: 0 10px;
   align-items: start;
   padding: 12px 14px;
-  border-top: 1px solid var(--cr-line);
-  font-size: 14px;
 }
 
 .cr-row:first-child {
@@ -493,25 +496,25 @@
   background: var(--cr-surface-2);
 }
 
-.cr-show {
-  margin-top: 4px;
-  padding: 0;
+/* A row the transcript backs is one big button. */
+.cr-row-link {
+  width: 100%;
+  margin: 0;
   border: 0;
   background: none;
   font: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--cr-brand);
+  color: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.cr-show:hover {
-  text-decoration: underline;
+.cr-row-link:hover {
+  background: rgba(36, 99, 235, 0.06);
 }
 
-.cr-show:focus-visible {
+.cr-row-link:focus-visible {
   outline: 2px solid var(--cr-brand);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .cr-line-hl {
@@ -520,7 +523,7 @@
 }
 
 @media (max-width: 640px) {
-  .cr-row {
+  .cr-row-body {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
