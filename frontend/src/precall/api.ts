@@ -12,6 +12,7 @@
  * "retryable"}}` and are thrown as `ApiError`. Uses `fetch` only.
  */
 import { parseClarifications, type Clarification } from './clarify'
+import { parseInterpretation, type InterpretRequest, type Interpretation } from './interpret'
 import type { Brief } from './types'
 
 /** What every brief route returns. `missing_fields` must be empty before Start. */
@@ -68,6 +69,8 @@ export interface ApiClient {
   getBrief(briefId: string): Promise<BriefResponse>
   replaceBrief(briefId: string, brief: Brief, idempotencyKey: string): Promise<BriefResponse>
   startCall(briefId: string, idempotencyKey: string): Promise<StartCallResponse>
+  /** `POST /briefs/interpret`: the AI step's read of a custom goal; null when it had nothing to offer. Saves nothing. */
+  interpretGoal(request: InterpretRequest): Promise<Interpretation | null>
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -143,6 +146,16 @@ export function createApiClient(config: ApiConfig): ApiClient {
       return parseBriefResponse(
         await request('PATCH', `/briefs/${encodeURIComponent(briefId)}`, brief, idempotencyKey),
       )
+    },
+    async interpretGoal(draft) {
+      // The route takes the whole chat draft; only a custom call's goal, name and number are known yet.
+      const body = {
+        template_key: null,
+        goal: draft.goal,
+        business_name: draft.business_name,
+        phone_e164: draft.phone_e164,
+      }
+      return parseInterpretation(await request('POST', '/briefs/interpret', body))
     },
     async startCall(briefId, idempotencyKey) {
       const json = await request('POST', '/calls', { brief_id: briefId }, idempotencyKey)

@@ -55,6 +55,7 @@ export function PrecallDemo({ onCallStarted }: { onCallStarted: (callId: string 
       key={profile.onboardedAt ?? 'new'}
       context={{ profile: profile.fields, templates: fakeTemplates }}
       starter={gatedStarter}
+      interpreter={mode.interpret}
       onCallStarted={onCallStarted}
       onProfileRequired={() => setAskProfile(true)}
       modeNote={modeNote(mode, profile)}
