@@ -1,4 +1,4 @@
-import type { DecisionAction, DisclosureState, OutcomeDetails, ResultItem } from './types'
+import type { DisclosureState, OutcomeDetails, ResultItem } from './types'
 
 /**
  * `labels[key]` if `key` is one of the map's own keys, else undefined. Keys come from
@@ -6,20 +6,6 @@ import type { DecisionAction, DisclosureState, OutcomeDetails, ResultItem } from
  */
 function ownLabel(labels: Record<string, string>, key: string): string | undefined {
   return Object.prototype.hasOwnProperty.call(labels, key) ? labels[key] : undefined
-}
-
-const ACTION_LABELS: Record<string, string> = {
-  accept: 'Accepted',
-  counter: 'Countered',
-  decline: 'Declined',
-  share_field: 'Shared',
-  take_fallback: 'Took a fallback',
-  end_call: 'Ended the call',
-}
-
-/** Short label for a decision's action. Unknown actions show "Acted". */
-export function actionLabel(action: DecisionAction): string {
-  return ownLabel(ACTION_LABELS, action) ?? 'Acted'
 }
 
 /**
@@ -92,20 +78,4 @@ export function formatCents(cents: number): string {
 /** True if the row differs from what the user asked. A status this version doesn't know counts. */
 export function isChange(item: Pick<ResultItem, 'status'>): boolean {
   return item.status !== 'as_asked'
-}
-
-/** The table's headline numbers: how many rows changed, and the fees and prices in all rows. */
-export function changeSummary(items: readonly ResultItem[]): { changes: number; extraCents: number } {
-  let extraCents = 0
-  for (const item of items) extraCents += item.costCents ?? 0
-  return { changes: items.filter(isChange).length, extraCents }
-}
-
-/** "3 changes · +$3", "1 change", or "As you asked" when nothing changed. */
-export function summaryLabel(items: readonly ResultItem[]): string {
-  const { changes, extraCents } = changeSummary(items)
-  if (changes === 0) return 'As you asked'
-  const parts = [`${changes} ${changes === 1 ? 'change' : 'changes'}`]
-  if (extraCents > 0) parts.push(`+${formatCents(extraCents).replace('.00', '')}`)
-  return parts.join(' · ')
 }

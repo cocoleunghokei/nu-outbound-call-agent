@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Fragment, useEffect, useReducer, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import './ChatHome.css'
 import { ReviewCard } from './ReviewCard'
 import { TemplateForm } from './TemplateForm'
@@ -52,7 +52,7 @@ export function ChatHome({ context, starter, interpreter, modeNote = null, onCal
   const draftGeneration = useRef(0)
   const feedEnd = useRef<HTMLDivElement>(null)
   const formTop = useRef<HTMLDivElement>(null)
-  const input = useRef<HTMLInputElement>(null)
+  const input = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     // The form is tall: show its top, not its bottom.
@@ -63,6 +63,15 @@ export function ChatHome({ context, starter, interpreter, modeNote = null, onCal
   useEffect(() => {
     if (state.awaiting) input.current?.focus()
   }, [state.awaiting])
+
+  // Grow the box with the text (up to the CSS max-height, then it scrolls) and shrink it again
+  // after a send.
+  useEffect(() => {
+    const box = input.current
+    if (!box) return
+    box.style.height = 'auto'
+    box.style.height = `${box.scrollHeight}px`
+  }, [text])
 
   // Once a custom call has its goal, business and number, ask the server's AI step what the
   // request implies. Not awaited by the chat: the plain questions are already on screen, and
@@ -91,6 +100,13 @@ export function ChatHome({ context, starter, interpreter, modeNote = null, onCal
     if (text.trim() === '') return
     dispatch({ type: 'send', text })
     setText('')
+  }
+
+  /** Enter sends; Shift+Enter adds a new line. Ignored while an IME is composing a word. */
+  function onComposerKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
+    event.preventDefault()
+    event.currentTarget.form?.requestSubmit()
   }
 
   /** Dispatch a chat action; a restart also forgets what was saved for the old draft. */
@@ -218,10 +234,12 @@ export function ChatHome({ context, starter, interpreter, modeNote = null, onCal
 
       <form className="precall-composer-wrap" onSubmit={onSubmit}>
         <div className={`precall-composer${state.awaiting ? ' await' : ''}`}>
-          <input
+          <textarea
             ref={input}
+            rows={1}
             value={text}
             onChange={(e) => setText(e.target.value)}
+            onKeyDown={onComposerKeyDown}
             placeholder={state.placeholder}
             aria-label={state.placeholder}
             disabled={state.stage === 'form'}
