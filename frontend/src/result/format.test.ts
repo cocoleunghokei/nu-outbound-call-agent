@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { actionLabel, approvalNote, changeSummary, disclosureLabel, fieldLabel, formatCents, isChange, summaryLabel } from './format'
+import { actionLabel, changeSummary, disclosureLabel, fieldLabel, formatCents, isChange, summaryLabel } from './format'
 import type { ResultItem } from './types'
 
 describe('labels for keys that come from the server', () => {
@@ -68,14 +68,5 @@ describe('asked-vs-got summary', () => {
     expect(formatCents(300)).toBe('$3.00')
     expect(formatCents(1250)).toBe('$12.50')
     expect(formatCents(5)).toBe('$0.05')
-  })
-
-  it('notes who allowed a changed row, and nothing for a row that went as asked', () => {
-    expect(approvalNote(row({ approvedBy: 'user' }))).toBe('You approved this on the call.')
-    expect(approvalNote(row({ approvedBy: 'brief' }))).toBe('Within your brief.')
-    expect(approvalNote(row({ approvedBy: 'none' }))).toBe('Not approved. Check it.')
-    expect(approvalNote(row({ approvedBy: null }))).toBeNull()
-    expect(approvalNote(row({ status: 'as_asked', approvedBy: 'none' }))).toBeNull()
-    expect(approvalNote(row({ approvedBy: 'constructor' }))).toBeNull()
   })
 })

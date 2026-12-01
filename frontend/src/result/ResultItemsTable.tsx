@@ -1,4 +1,4 @@
-import { approvalNote, formatCents, isChange, summaryLabel } from './format'
+import { formatCents, isChange, summaryLabel } from './format'
 import type { ResultItem } from './types'
 
 export interface ResultItemsTableProps {
@@ -27,7 +27,6 @@ export function ResultItemsTable({ items, selected, onShow }: ResultItemsTablePr
       <ul className="cr-rows">
         {items.map((item, index) => {
           const changed = isChange(item)
-          const note = approvalNote(item)
           const classes = ['cr-row', changed ? 'cr-row-changed' : 'cr-row-ok', selected === index ? 'cr-row-sel' : '']
           return (
             <li key={`${item.label}-${index}`} className={classes.join(' ').trim()}>
@@ -43,8 +42,6 @@ export function ResultItemsTable({ items, selected, onShow }: ResultItemsTablePr
                 <span className="cr-sr">Got: </span>
                 <b>{item.got}</b>
                 {item.costCents !== null && <span className="cr-cost">{formatCents(item.costCents)}</span>}
-                {item.reason && <small>{item.reason}</small>}
-                {note && <small className={item.approvedBy === 'none' ? 'cr-row-warn' : ''}>{note}</small>}
                 {!item.verified && <small className="cr-unverified">Not found in transcript</small>}
                 {item.evidence.length > 0 && (
                   <button
