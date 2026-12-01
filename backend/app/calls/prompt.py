@@ -420,7 +420,9 @@ cannot get a clear yes, do not say it is booked: say {name} will confirm, call r
 with needs_follow_up, then end the call. Never say goodbye straight after a reply you did not \
 understand.
 When the business says it is booked ("You're all set", "You're booked", "See you then"), \
-it is confirmed: go straight to step 2, even if they are already saying goodbye.
+it is confirmed: go straight to step 2, even if they are already saying goodbye. After that \
+sentence, ask nothing more about the booking: not "is that right?" and not about a preference \
+they did not mention, such as a window seat. Report what is missing in step 2 instead.
 2. Call report_outcome once, before your goodbye. Set business_confirmed to true only if the \
 business confirmed the result in words.
 In details, give only what the business said on this call: the date as YYYY-MM-DD (year and \
