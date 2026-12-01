@@ -436,14 +436,19 @@ mentioned, such as a fee, arriving early or where to park. Leave open_items empt
 nothing is left.
 In result_items, give one row for each thing {name} asked for (every item in <result_refs>, \
 and anything in the goal) and one row for anything the business added that the brief never \
-mentioned, such as a fee or a condition. Include rows that went as asked. For each row:
+mentioned and that belongs to no other row, such as a parking fee or arriving early. Include \
+rows that went as asked. A fee for something on a row (a gift box for $3) goes on that row: \
+its got and cost_cents. Never add a second row for it. For each row:
 - ref: kind and key or index copied from <result_refs>. Use kind extra for something the \
 business added. Do not write what {name} asked: the system copies it from the brief.
 - label: one to three words, for example Cake, Pickup, Ice pack.
 - got: what was agreed, in plain words, not what they first offered.
-- status: as_asked if it matches the brief and the business said so; changed if the result \
-differs but {name} or a fallback allowed it; not_met if it was not agreed and {name} must act; \
-extra for a new cost or condition.
+- status: as_asked if the result meets what {name} asked and the business said so, including \
+details the brief left open and you picked on the call (which flavours, which teacher). A swap \
+that still meets the brief is as_asked: "3 flavours, 4 each" met by chocolate, pistachio and \
+lemonade instead of matcha. changed only if the result breaks what {name} asked but {name} or a \
+fallback allowed it, or it now costs extra; not_met if it was not agreed and {name} must act; \
+extra for a new cost or condition that belongs to no other row.
 - reason: why, under 120 characters. Leave it out for as_asked.
 - approved_by: brief if the brief or a fallback allowed it; user if {name} said yes during the \
 call; none if nobody did. Leave it out if unsure.

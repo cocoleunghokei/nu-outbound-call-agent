@@ -630,7 +630,7 @@ class ResultItemRef(BaseModel):
 
 class ResultItemStatus(StrEnum):
     """
-    as_asked: it matches the brief. changed: a different result the user accepted or a fallback allowed. not_met: not agreed, and the user must act. extra: a new cost or condition.
+    as_asked: it meets the brief, including details the brief left open and picked on the call, or a swap that still meets it. changed: it breaks the brief but the user or a fallback allowed it, or it now costs extra. not_met: not agreed, and the user must act. extra: a new cost or condition that belongs to no other row; a fee for something on a row goes on that row.
     """
 
     as_asked = "as_asked"
@@ -677,7 +677,7 @@ class ResultItem(BaseModel):
     status: Annotated[
         ResultItemStatus,
         Field(
-            description="as_asked: it matches the brief. changed: a different result the user accepted or a fallback allowed. not_met: not agreed, and the user must act. extra: a new cost or condition.",
+            description="as_asked: it meets the brief, including details the brief left open and picked on the call, or a swap that still meets it. changed: it breaks the brief but the user or a fallback allowed it, or it now costs extra. not_met: not agreed, and the user must act. extra: a new cost or condition that belongs to no other row; a fee for something on a row goes on that row.",
             title="ResultItemStatus",
         ),
     ]
