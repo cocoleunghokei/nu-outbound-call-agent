@@ -1,4 +1,4 @@
-import type { DecisionAction, DisclosureState, OutcomeDetails, ResultItem } from './types'
+import type { DisclosureState, OutcomeDetails, ResultItem } from './types'
 
 /**
  * `labels[key]` if `key` is one of the map's own keys, else undefined. Keys come from
@@ -6,20 +6,6 @@ import type { DecisionAction, DisclosureState, OutcomeDetails, ResultItem } from
  */
 function ownLabel(labels: Record<string, string>, key: string): string | undefined {
   return Object.prototype.hasOwnProperty.call(labels, key) ? labels[key] : undefined
-}
-
-const ACTION_LABELS: Record<string, string> = {
-  accept: 'Accepted',
-  counter: 'Countered',
-  decline: 'Declined',
-  share_field: 'Shared',
-  take_fallback: 'Took a fallback',
-  end_call: 'Ended the call',
-}
-
-/** Short label for a decision's action. Unknown actions show "Acted". */
-export function actionLabel(action: DecisionAction): string {
-  return ownLabel(ACTION_LABELS, action) ?? 'Acted'
 }
 
 /**

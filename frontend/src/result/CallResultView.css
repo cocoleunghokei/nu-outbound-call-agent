@@ -107,15 +107,6 @@
   margin: 0 0 8px;
 }
 
-.cr-count {
-  margin-left: 8px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--cr-surface-2);
-  color: var(--cr-muted);
-  font-size: 12px;
-}
-
 .cr-muted {
   margin: 0;
   color: var(--cr-muted);
@@ -145,77 +136,10 @@
   font-weight: 700;
 }
 
-.cr-plain,
-.cr-decisions,
 .cr-shared {
   list-style: none;
   margin: 0;
   padding: 0;
-}
-
-.cr-plain li {
-  font-size: 14px;
-  margin-top: 4px;
-}
-
-.cr-decisions li {
-  border-top: 1px solid var(--cr-line);
-}
-
-.cr-decisions li:first-child {
-  border-top: 0;
-}
-
-.cr-decisions summary {
-  display: grid;
-  grid-template-columns: 112px minmax(0, 1fr) auto;
-  gap: 10px;
-  align-items: center;
-  padding: 8px 0;
-  cursor: pointer;
-  list-style: none;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.cr-decisions summary::-webkit-details-marker {
-  display: none;
-}
-
-.cr-decisions summary:focus-visible {
-  outline: 2px solid var(--cr-brand);
-  outline-offset: 2px;
-}
-
-.cr-action {
-  justify-self: start;
-  background: var(--cr-surface-2);
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.cr-missed-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #c26a00;
-}
-
-.cr-why {
-  padding: 0 0 10px 122px;
-  color: var(--cr-muted);
-  font-size: 13px;
-}
-
-.cr-why p {
-  margin: 0 0 2px;
-}
-
-.cr-why .cr-missed {
-  color: var(--cr-warn);
 }
 
 .cr-shared {
@@ -331,20 +255,6 @@
   border-top: 1px solid var(--cr-line);
   color: var(--cr-muted);
   font-size: 12px;
-}
-
-@media (max-width: 640px) {
-  .cr-decisions summary {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .cr-action {
-    grid-column: 1 / -1;
-  }
-
-  .cr-why {
-    padding-left: 0;
-  }
 }
 
 /* Asked vs. got (PO-2) */
