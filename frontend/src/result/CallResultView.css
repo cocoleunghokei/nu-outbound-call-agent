@@ -116,19 +116,6 @@
   font-size: 12px;
 }
 
-.cr-open {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--cr-warn-soft);
-}
-
-.cr-open h3,
-.cr-open li {
-  color: var(--cr-warn);
-}
-
 .cr-muted {
   margin: 0;
   color: var(--cr-muted);
@@ -483,11 +470,6 @@
 
 .cr-row-sel {
   box-shadow: inset 3px 0 0 var(--cr-brand);
-}
-
-.cr-row-changed .cr-row-got .cr-row-warn {
-  color: #b42318;
-  font-weight: 700;
 }
 
 .cr-unverified {

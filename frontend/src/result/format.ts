@@ -109,21 +109,3 @@ export function summaryLabel(items: readonly ResultItem[]): string {
   if (extraCents > 0) parts.push(`+${formatCents(extraCents).replace('.00', '')}`)
   return parts.join(' · ')
 }
-
-/**
- * A short note on who allowed a changed row, or null when there is nothing to add. Only rows
- * that differ from the brief get one: "as asked" was allowed by definition.
- */
-export function approvalNote(item: Pick<ResultItem, 'status' | 'approvedBy'>): string | null {
-  if (!isChange(item)) return null
-  switch (item.approvedBy) {
-    case 'user':
-      return 'You approved this on the call.'
-    case 'brief':
-      return 'Within your brief.'
-    case 'none':
-      return 'Not approved. Check it.'
-    default:
-      return null
-  }
-}
