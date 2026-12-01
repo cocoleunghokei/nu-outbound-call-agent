@@ -53,11 +53,15 @@ Turn = tuple[str, str]
 # more ("Yeah, but we only have salad") is not a plain yes and never counts as one.
 _AGREEMENT = (
     r"yes|yeah|yep|yup|sure|ok|okay|alright|all right|absolutely|perfect|great|fine|"
-    r"sounds good|that works|that's fine|that is fine|works for me|that's great"
+    r"that sounds good|that sounds great|sounds good|sounds great|that works|it works|"
+    r"that's fine|that is fine|works for me|that's great|that's right|that's correct|correct"
 )
-# Politeness that may follow the yes ("Yep. Thanks.") without changing its meaning. It never
-# counts on its own: a bare "Thanks." answers nothing.
-_COURTESY = r"thank you so much|thanks so much|thanks a lot|thank you|thanks|much appreciated"
+# Politeness that may follow the yes ("Yep. Thanks.", "Yes. See you.") without changing its
+# meaning. It never counts on its own: a bare "Thanks." or "See you." answers nothing.
+_COURTESY = (
+    r"thank you so much|thanks so much|thanks a lot|thank you|thanks|much appreciated|"
+    r"see you then|see you there|see you soon|see you"
+)
 PLAIN_AGREEMENT = re.compile(
     rf"^(?=\W*(?:{_AGREEMENT})\b)\W*(?:(?:{_AGREEMENT}|{_COURTESY})\b[\s,.!]*)+$",
     re.IGNORECASE,
