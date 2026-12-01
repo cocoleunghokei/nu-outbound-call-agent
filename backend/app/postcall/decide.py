@@ -356,9 +356,7 @@ def has_confirmation_evidence(
         if number is not None and says_confirmation_number(text, number):
             return True
         if agreed_day is not None and agreed_time is not None:
-            if mentions_time(text, agreed_time) and (
-                mentions_date(text, agreed_day) or mentions_weekday(text, agreed_day, call_days)
-            ):
+            if mentions_time(text, agreed_time) and (_says_the_date(text, agreed_day, call_days)):
                 return True
     if agreed_day is not None and agreed_time is not None:
         for clause, earlier in affirmed_proposals(turns):
@@ -396,12 +394,21 @@ def _brief_day_stands(
 
 
 def _says_the_date(text: str, agreed: date, call_days: Collection[date]) -> bool:
-    return mentions_date(text, agreed) or mentions_weekday(text, agreed, call_days)
+    return (
+        mentions_date(text, agreed)
+        or mentions_weekday(text, agreed, call_days)
+        or mentions_relative_day(text, agreed, call_days)
+    )
 
 
 def _names_another_date(text: str) -> bool:
-    """True if ``text`` (lowercased) names any month and day or any weekday."""
-    return _names_a_month_day(text) or any(re.search(rf"\b{day}\b", text) for day in _WEEKDAYS)
+    """True if ``text`` (lowercased) names any month and day, any weekday, or "today" or
+    "tomorrow"."""
+    return (
+        _names_a_month_day(text)
+        or any(re.search(rf"\b{day}\b", text) for day in _WEEKDAYS)
+        or re.search(_RELATIVE_DAY, text) is not None
+    )
 
 
 def affirmed_proposals(turns: Sequence[Turn]) -> list[tuple[str, str]]:
@@ -492,13 +499,7 @@ def confirmed_details(
     return OutcomeDetails(
         date=details.date
         if agreed_day is not None
-        and (
-            day_from_brief
-            or any(
-                mentions_date(t, agreed_day) or mentions_weekday(t, agreed_day, call_days)
-                for t in texts
-            )
-        )
+        and (day_from_brief or any(_says_the_date(t, agreed_day, call_days) for t in texts))
         else None,
         time=details.time
         if agreed_time is not None
@@ -653,6 +654,31 @@ def call_days_for(started_at: datetime, ended_at: datetime) -> frozenset[date]:
         days.add(day)
         day += timedelta(days=1)
     return frozenset(days)
+
+
+# "Today", "tonight" and "tomorrow", but not "the day after tomorrow".
+_RELATIVE_DAY = r"(?<!after )\b(?:today|tonight|tomorrow)\b"
+
+
+def mentions_relative_day(text: str, agreed: date, call_days: Collection[date]) -> bool:
+    """True if ``text`` (lowercased) names the agreed date as "today", "tonight" or "tomorrow",
+    and it means that date whichever of ``call_days`` the call was on. A call near midnight
+    somewhere in the US has two possible days, so "tomorrow" never counts then.
+
+    Never counts: no ``call_days``; "the day after tomorrow"; and a clause that also names a
+    month and day, which ``mentions_date`` decides alone.
+    """
+    if not call_days or _names_a_month_day(text):
+        return False
+    offsets = {(agreed - day).days for day in call_days}
+    if len(offsets) != 1:
+        return False
+    offset = offsets.pop()
+    if offset == 1:
+        return re.search(r"(?<!after )\btomorrow\b", text) is not None
+    if offset == 0:
+        return re.search(r"\b(?:today|tonight)\b", text) is not None
+    return False
 
 
 def mentions_weekday(text: str, agreed: date, call_days: Collection[date]) -> bool:
