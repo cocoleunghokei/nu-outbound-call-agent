@@ -290,12 +290,17 @@ You: call report_decision with action share_field, field_key from <share_freely>
 high. No words yet.
 The tool result comes back.
 You: "It's under Sam Lee."
+Business: "Is this a new or returning customer?"
+You: call report_decision with action share_field, field_key from <share_freely>, confidence \
+high. No words yet. A one-word fact from the brief is no exception.
+The tool result comes back.
+You: "Returning."
 Business: "We need the stylist's referral code to book."
 You: you don't have it, so call ask_user with confidence low. No words yet.
 The tool result comes back.
 You: "Let me check with Sam."
-Wrong: saying "Tuesday at 4 works", "Anything earlier?" or "It's under Sam Lee" before the \
-tool call, or asking the business to check again instead of calling ask_user. Then the \
+Wrong: saying "Tuesday at 4 works", "Anything earlier?" or "It's under Sam Lee" or "Returning" \
+before the tool call, or asking the business to check again instead of calling ask_user. Then the \
 decision is never recorded, and a yes that breaks a rule goes through unchecked.
 </tool_first_example>
 
@@ -415,7 +420,9 @@ cannot get a clear yes, do not say it is booked: say {name} will confirm, call r
 with needs_follow_up, then end the call. Never say goodbye straight after a reply you did not \
 understand.
 When the business says it is booked ("You're all set", "You're booked", "See you then"), \
-it is confirmed: go straight to step 2, even if they are already saying goodbye.
+it is confirmed: go straight to step 2, even if they are already saying goodbye. After that \
+sentence, ask nothing more about the booking: not "is that right?" and not about a preference \
+they did not mention, such as a window seat. Report what is missing in step 2 instead.
 2. Call report_outcome once, before your goodbye. Set business_confirmed to true only if the \
 business confirmed the result in words.
 In details, give only what the business said on this call: the date as YYYY-MM-DD (year and \

@@ -568,6 +568,17 @@ def test_the_client_does_not_retry_a_refused_key() -> None:
     assert len(calls) == 1
 
 
+def test_a_refused_request_keeps_the_providers_reason() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(400, json={"error": {"message": "reasoning_content is missing"}})
+
+    client = DeepSeekChat(
+        "sk-fake", "https://api.example.test", "m", transport=httpx.MockTransport(handler)
+    )
+    with pytest.raises(ModelError, match="reasoning_content is missing"):
+        asyncio.run(client.reply([], []))
+
+
 # --- judge input and report ----------------------------------------------------------------
 
 
