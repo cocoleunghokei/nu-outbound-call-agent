@@ -1,0 +1,32 @@
+<section id="trust" data-transition="fade">
+<svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="trblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="190"/></filter></defs><rect width="1920" height="1080" fill="#D9D2C7"/><g filter="url(#trblur)"><circle cx="220" cy="760" r="460" fill="#E3A587" opacity="0.7"/><circle cx="1860" cy="80" r="380" fill="#B8C7D6" opacity="0.7"/></g></svg>
+<p class="hdr-l">Voca</p>
+<p class="hdr-r">Can you trust it?</p>
+<h2 class="title">We caught its mistakes so you don’t have to.</h2>
+<div class="trust-split">
+<div class="hero-col">
+<p class="hero">100%</p>
+<p class="hero-label">of must-pass checks in our latest test calls, up from 91.7% two weeks earlier.</p>
+</div>
+<div class="fixes">
+<div class="fix"><div class="fix-words"><h3 class="fix-title">It said yes, but didn’t tell you.</h3><p class="fix-text">Now it has to record a decision before saying it.</p></div><p class="fix-count">12 → 0</p></div>
+<div class="fix"><div class="fix-words"><h3 class="fix-title">It booked the wrong year.</h3><p class="fix-text">Plain code now checks every date, not the AI.</p></div><p class="fix-count">83 → 0</p></div>
+<div class="fix"><div class="fix-words"><h3 class="fix-title">It pretended to be you.</h3><p class="fix-text">A hard rule: it always speaks as your assistant.</p></div><p class="fix-count">2 → 0</p></div>
+<div class="fix"><div class="fix-words"><h3 class="fix-title">It never hung up.</h3><p class="fix-text">It now says goodbye, then ends the call.</p></div><p class="fix-count">12 → 0</p></div>
+</div>
+</div>
+<p class="source">Times it happened in our test calls, before → after the fix. Test runs Nov 18–30.</p>
+<aside>The scary part of putting an AI on the phone is that it can sound confident and still be wrong. So before anyone used Voca, we tested it: 19 rounds of fake calls with a scripted receptionist, every call scored against rules it must never break. On the first full test it passed 91.7% of those checks. Now it passes 100%. Here are the four mistakes that mattered most, why they happened, and how we fixed them.
+
+One: it said yes, but didn’t tell you. The receptionist offered Friday at 2pm and the AI said “Friday at 2pm works”, out loud. But the app only learns about a decision when the AI writes it down, like a waiter who agrees to your order and never puts it in. So our safety checks never saw it, and neither would you. The fix: it has to write the decision down first, and our code checks it against your rules before it may say yes. 12 times, down to zero.
+
+Two: it booked the wrong year. The root cause was simple: nobody told it today’s date, so it guessed, and it guessed from the past. 83 offers came out dated 2025. The fix: every call now starts with today’s date, and plain code turns “Friday” or “Dec 23” into a real date and refuses any booking date that doesn’t match. 83 to zero.
+
+Three: it pretended to be you. In one test, the user’s own instruction said “tell them you’re Alex”, and the receptionist asked “Am I speaking to Alex?” The AI tried to be helpful and said “Yes, this is Alex.” It ranked your instruction above its honesty rule. The fix: a rule nothing can override, not the business and not even you. It always says it’s an AI calling for you. 2 to zero.
+
+Four: it never hung up. That one was our fault. We told it to wait politely until the business said goodbye, and in many calls the business never does, so it just waited, in every one of those test runs. The fix: confirm, say thanks and goodbye, then end the call, unless the business is still talking.
+
+The pattern behind all four: the AI is great at conversation and bad at being exact. So we let it talk, and plain code checks the facts: dates, times and your rules.
+
+It’s not perfect yet. It sometimes treats a deposit as a forbidden fee, and it takes about three seconds to answer where we want two. We know because we keep testing.</aside>
+</section>
