@@ -287,21 +287,6 @@
   margin: 0;
 }
 
-.cr-delta {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--cr-warn-soft);
-  color: #c26a00;
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.cr-delta-ok {
-  background: #e2f6ee;
-  color: #0a7a55;
-}
-
 .cr-rows {
   list-style: none;
   margin: 0;

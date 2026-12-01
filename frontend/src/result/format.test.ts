@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeSummary, disclosureLabel, fieldLabel, formatCents, isChange, summaryLabel } from './format'
+import { disclosureLabel, fieldLabel, formatCents, isChange } from './format'
 import type { ResultItem } from './types'
 
 describe('labels for keys that come from the server', () => {
@@ -33,30 +33,7 @@ const row = (changes: Partial<ResultItem> = {}): ResultItem => ({
   ...changes,
 })
 
-describe('asked-vs-got summary', () => {
-  // The coco resto cake call: two changes and a $3 ice pack fee.
-  const cakeCall = [
-    row(),
-    row({ label: 'Pickup', asked: 'Wed by 10:00 AM', got: 'Wed 12:00 PM' }),
-    row({ label: 'Ice pack', asked: null, got: '+$3.00', status: 'extra', costCents: 300 }),
-    row({ label: 'Topper, candles, knife', got: 'All included', status: 'as_asked' }),
-  ]
-
-  it('counts every row that is not "as asked", and adds up the fees', () => {
-    expect(changeSummary(cakeCall)).toEqual({ changes: 3, extraCents: 300 })
-    expect(summaryLabel(cakeCall)).toBe('3 changes · +$3')
-  })
-
-  it('says "1 change" in the singular, shows cents when there are some, and has no fee part without one', () => {
-    expect(summaryLabel([row()])).toBe('1 change')
-    expect(summaryLabel([row({ costCents: 350 })])).toBe('1 change · +$3.50')
-  })
-
-  it('says "As you asked" when nothing changed', () => {
-    expect(summaryLabel([row({ status: 'as_asked' })])).toBe('As you asked')
-    expect(summaryLabel([])).toBe('As you asked')
-  })
-
+describe('asked-vs-got rows', () => {
   it('counts a status this version does not know as a change', () => {
     expect(isChange(row({ status: 'something_new' }))).toBe(true)
     expect(isChange(row({ status: 'as_asked' }))).toBe(false)
