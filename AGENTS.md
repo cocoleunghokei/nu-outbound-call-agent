@@ -70,4 +70,5 @@ CI calls these same targets, so passing locally means passing in CI.
 | Wire contracts (JSON Schema; the generated Python and TypeScript types come from them) | `contracts/` (edit, then `make -C contracts gen`) |
 | Branch and PR workflow, DB setup | `CONTRIBUTING.md` |
 | CI/CD pipeline, required checks, deploys | `docs/devops.md` |
+| Demo deck (slides, layouts; the `demo-deck` skill in `.claude/skills/` builds it) | `slides/` |
 | Module-specific notes | `backend/README.md`, `frontend/README.md` (add edge cases and patterns there as code lands) |
