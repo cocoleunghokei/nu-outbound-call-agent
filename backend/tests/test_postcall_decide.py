@@ -584,6 +584,40 @@ def test_more_than_a_plain_yes_is_not_a_yes() -> None:
         assert decide_turns(NOV_23_730, turns) == "needs_follow_up", answer
 
 
+def test_a_yes_with_thanks_is_still_a_yes() -> None:
+    for answer in ("Yep. Thanks.", "Yes, thank you!", "Sure. Thanks so much."):
+        turns = [*COUNTER_ACCEPTED[:4], ("business", answer)]
+        assert decide_turns(NOV_23_730, turns) == "booked", answer
+    # Thanks alone answers nothing.
+    turns = [*COUNTER_ACCEPTED[:4], ("business", "Thanks.")]
+    assert decide_turns(NOV_23_730, turns) == "needs_follow_up"
+
+
+def test_the_painting_class_recap_with_a_spelled_date_and_a_thanks_is_booked() -> None:
+    # The reported call: the business said "class is booked" but never the date or time, then
+    # answered the agent's recap with "Yep. Thanks."
+    turns: list[Turn] = [
+        (
+            "agent",
+            "So to confirm the oil painting, Ashley, Thursday, December tenth at 7 PM. "
+            "55 dollars a class paid in cash on the day. Is that booked?",
+        ),
+        ("business", "Yeah. The oil painting class is booked. Would you like the sculpture too?"),
+        ("agent", "No. Thanks. So that's Ashley. Thursday, December tenth at 7 PM. Thanks."),
+        ("business", "Yep. Thanks."),
+        ("agent", "Have a good day. Goodbye."),
+    ]
+    painting = report(outcome="booked", details={"date": "2026-12-10", "time": "19:00"})
+    decision = decide_outcome(
+        painting,
+        "assistant-ended-call",
+        business_of(turns),
+        call_days=[date(2026, 12, 1)],
+        turns=turns,
+    )
+    assert decision.outcome == "booked"
+
+
 def test_a_yes_before_a_later_refusal_does_not_count() -> None:
     turns = [
         *COUNTER_ACCEPTED[:5],

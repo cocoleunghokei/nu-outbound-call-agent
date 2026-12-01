@@ -184,11 +184,11 @@
   max-width: 760px;
   margin: 0 auto;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 6px;
   background: var(--pc-surface);
   border: 1px solid var(--pc-line);
-  border-radius: 999px;
+  border-radius: 26px;
   padding: 7px 7px 7px 16px;
   box-shadow: var(--pc-shadow);
 }
@@ -200,17 +200,22 @@
 }
 
 /* The composer's own ring shows focus, so the input doesn't need a second one. */
-.precall-composer input:focus-visible {
+.precall-composer textarea:focus-visible {
   outline: none;
 }
 
-.precall-composer input {
+.precall-composer textarea {
   flex: 1;
   min-width: 0;
   border: 0;
   background: none;
   outline: none;
   padding: 8px 0;
+  font: inherit;
+  line-height: 1.4;
+  resize: none;
+  max-height: 160px;
+  overflow-y: auto;
 }
 
 .precall-send {

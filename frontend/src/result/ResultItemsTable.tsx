@@ -1,4 +1,4 @@
-import { formatCents, isChange, summaryLabel } from './format'
+import { formatCents, isChange } from './format'
 import type { ResultItem } from './types'
 
 export interface ResultItemsTableProps {
@@ -16,13 +16,11 @@ export interface ResultItemsTableProps {
  */
 export function ResultItemsTable({ items, selected, onShow }: ResultItemsTableProps) {
   if (items.length === 0) return null
-  const anyChange = items.some(isChange)
 
   return (
     <section className="cr-group cr-items" aria-labelledby="cr-items-title">
       <div className="cr-items-head">
         <h3 id="cr-items-title">What you asked for vs. what you got</h3>
-        <span className={anyChange ? 'cr-delta' : 'cr-delta cr-delta-ok'}>{summaryLabel(items)}</span>
       </div>
       <ul className="cr-rows">
         {items.map((item, index) => {

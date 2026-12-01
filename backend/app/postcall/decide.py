@@ -30,8 +30,9 @@ Outcome rules (docs/architecture.md, post-call processing). When in doubt: Needs
   as the agreed date when it is the date the agent reported and no business line names a
   different day, so a speech-to-text slip in the transcript ("deck 23" for "Dec 23") can't
   hide a date the user asked for and the business never contradicted.
-  Only a line made of nothing but agreement words counts ("Yeah, but we only have salad"
-  doesn't), only straight after an agent line, and not before a later refusal.
+  Only a line made of nothing but agreement words, thanks allowed after a yes ("Yep. Thanks."),
+  counts ("Yeah, but we only have salad" doesn't), only straight after an agent line, and not
+  before a later refusal.
 - With no ``report_outcome``, the outcome comes from Vapi's end reason. Only a clear
   "nobody answered" becomes No answer; anything else is Needs follow-up, never a guessed
   Failed.
@@ -54,7 +55,13 @@ _AGREEMENT = (
     r"yes|yeah|yep|yup|sure|ok|okay|alright|all right|absolutely|perfect|great|fine|"
     r"sounds good|that works|that's fine|that is fine|works for me|that's great"
 )
-PLAIN_AGREEMENT = re.compile(rf"^\W*(?:(?:{_AGREEMENT})\b[\s,.!]*)+$", re.IGNORECASE)
+# Politeness that may follow the yes ("Yep. Thanks.") without changing its meaning. It never
+# counts on its own: a bare "Thanks." answers nothing.
+_COURTESY = r"thank you so much|thanks so much|thanks a lot|thank you|thanks|much appreciated"
+PLAIN_AGREEMENT = re.compile(
+    rf"^(?=\W*(?:{_AGREEMENT})\b)\W*(?:(?:{_AGREEMENT}|{_COURTESY})\b[\s,.!]*)+$",
+    re.IGNORECASE,
+)
 
 # Outcomes that claim something was arranged, so they need the business's confirmation.
 NEEDS_EVIDENCE = frozenset({"booked", "cancelled", "rescheduled"})

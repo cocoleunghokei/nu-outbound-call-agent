@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { formatCallDate, outcomeDisplay } from '../history/format'
-import { actionLabel, agreedRows, disclosureLabel, fieldLabel } from './format'
+import { agreedRows, disclosureLabel, fieldLabel } from './format'
 import { ResultItemsTable } from './ResultItemsTable'
 import { TranscriptView } from './TranscriptView'
 import type { CallResult } from './types'
@@ -17,8 +17,8 @@ export interface CallResultViewProps {
 const NEEDS_CONFIRMATION = new Set(['booked', 'rescheduled', 'cancelled'])
 
 /**
- * End-of-call result page: outcome (PO-1), what was agreed, open items and
- * decisions (PO-2), what was shared (PO-3) and the transcript (PO-4).
+ * End-of-call result page: outcome (PO-1), what was asked vs. got (PO-2), what was agreed,
+ * what was shared (PO-3) and the transcript (PO-4).
  * Wide screens show the summary and the transcript side by side.
  */
 export function CallResultView({ result, onBack }: CallResultViewProps) {
@@ -83,34 +83,6 @@ export function CallResultView({ result, onBack }: CallResultViewProps) {
               </dl>
             </section>
           )}
-
-          <section className="cr-group" aria-labelledby="cr-decisions">
-            <h3 id="cr-decisions">
-              Decisions and reasons
-              {result.decisions.length > 0 && <span className="cr-count">{result.decisions.length}</span>}
-            </h3>
-            {result.decisions.length === 0 ? (
-              <p className="cr-muted">The agent didn’t make any decisions on its own.</p>
-            ) : (
-              <ul className="cr-decisions">
-                {result.decisions.map((d, i) => (
-                  <li key={i}>
-                    <details>
-                      <summary>
-                        <span className="cr-action">{actionLabel(d.action)}</span>
-                        <span className="cr-situation">{d.situation}</span>
-                        {d.missedPreference && <span className="cr-missed-dot" title="Missed a preference" />}
-                      </summary>
-                      <div className="cr-why">
-                        <p>{d.reason}</p>
-                        {d.missedPreference && <p className="cr-missed">Couldn’t meet: {d.missedPreference}</p>}
-                      </div>
-                    </details>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
 
           {result.sharedFields.length > 0 && (
             <section className="cr-group" aria-labelledby="cr-shared">
