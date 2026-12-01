@@ -618,6 +618,41 @@ def test_the_painting_class_recap_with_a_spelled_date_and_a_thanks_is_booked() -
     assert decision.outcome == "booked"
 
 
+def test_more_ways_to_say_yes_and_goodbye() -> None:
+    for answer in (
+        "Yeah. It works.",
+        "Yes. See you.",
+        "That sounds great.",
+        "That's correct. See you then.",
+    ):
+        turns = [*COUNTER_ACCEPTED[:4], ("business", answer)]
+        assert decide_turns(NOV_23_730, turns) == "booked", answer
+    # Goodbye alone answers nothing.
+    turns = [*COUNTER_ACCEPTED[:4], ("business", "See you.")]
+    assert decide_turns(NOV_23_730, turns) == "needs_follow_up"
+
+
+def test_the_pottery_class_recap_answered_with_it_works_is_booked() -> None:
+    # The reported call: "Do you have a class then?" "Yeah. It works." then "Yes. See you."
+    turns: list[Turn] = [
+        ("business", "Anything that starts on or after December 4th."),
+        ("agent", "Hokey would like December 4th at 7 PM. Do you have a class then?"),
+        ("business", "Yeah. It works."),
+        ("agent", "Great. The booking is under Hokey."),
+        ("business", "Yes. See you."),
+        ("agent", "Thanks very much. See you on December 4th. Goodbye."),
+    ]
+    pottery = report(outcome="booked", details={"date": "2026-12-04", "time": "19:00"})
+    decision = decide_outcome(
+        pottery,
+        "assistant-ended-call",
+        business_of(turns),
+        call_days=[date(2026, 12, 1)],
+        turns=turns,
+    )
+    assert decision.outcome == "booked"
+
+
 def test_a_yes_before_a_later_refusal_does_not_count() -> None:
     turns = [
         *COUNTER_ACCEPTED[:5],
