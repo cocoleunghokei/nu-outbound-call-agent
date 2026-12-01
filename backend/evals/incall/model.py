@@ -111,7 +111,11 @@ class DeepSeekChat:
                     if resp.status_code == 429 or resp.status_code >= 500:
                         raise _Retryable(f"status {resp.status_code}")
                     if resp.status_code >= 400:
-                        raise ModelError(f"status {resp.status_code}: check the key and model")
+                        detail = (await resp.aread()).decode("utf-8", errors="replace")
+                        raise ModelError(
+                            f"status {resp.status_code}: check the key and model. "
+                            f"The provider said: {' '.join(detail.split())[:300]}"
+                        )
                     return await parse_stream(resp.aiter_lines(), start)
         except httpx.HTTPError as exc:
             raise _Retryable(type(exc).__name__) from None
