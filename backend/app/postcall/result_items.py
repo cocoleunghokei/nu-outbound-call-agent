@@ -6,7 +6,8 @@ That is a claim, so before the page shows it this module:
 
 - fills ``asked`` from the stored brief, never from the agent (``ref`` says which item),
 - finds the agent's ``business_said`` quote in the business's side of the transcript and turns it
-  into ``evidence`` (the ``seq`` of each line it came from),
+  into ``evidence`` (the ``seq`` of each line it came from); a plain "Yes." counts when it
+  answers an agent line that names the row ("I also need an ice pack. Can you include one?"),
 - checks that a ``cost_cents`` amount was really said by the business,
 - turns an ``as_asked`` row into ``changed`` when the agreed date or time breaks the brief
   item's rules,
@@ -24,6 +25,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from app.contracts.generated import OutcomeDetails, ReportOutcomeArgs, ResultItem, ResultItemRef
+from app.postcall.decide import PLAIN_AGREEMENT, clauses
 
 # (seq, role, text) of one transcript line, in spoken order.
 SeqTurn = tuple[int, str, str]
@@ -118,6 +120,34 @@ def find_evidence(quote: str | None, turns: Sequence[SeqTurn]) -> list[int]:
             matched = _match_from(words, run, start)
             if matched is not None:
                 return matched
+    return []
+
+
+def affirmed_evidence(label: str, quote: str | None, turns: Sequence[SeqTurn]) -> list[int]:
+    """The ``seq`` of a plain "yes" that answers an agent line naming the row, or [].
+
+    For a row the business agreed to without repeating it: agent "I also need an ice pack. Can
+    you include one?", business "Yes." Only used when the agent's quote is empty or itself a
+    plain yes, so a quote that names something else is never replaced by a guess. The yes must
+    come straight after an agent line that ends in a question, and the label must be in that
+    question or the sentence just before it ("We'll skip the mochi. I also need an ice pack.
+    Can you include one?" backs the ice pack row, not the mochi row).
+    """
+    if quote and not PLAIN_AGREEMENT.match(quote.strip()):
+        return []
+    label_words = _fold(label)
+    if not label_words:
+        return []
+    for (_, prev_role, prev_text), (seq, role, text) in zip(turns, turns[1:], strict=False):
+        if prev_role != "agent" or role != "business":
+            continue
+        if not PLAIN_AGREEMENT.match(text.strip()):
+            continue
+        asked = clauses(prev_text)
+        if not asked or not asked[-1].rstrip().endswith("?"):
+            continue
+        if re.search(rf"\b{re.escape(label_words)}\b", _fold(" ".join(asked[-2:]))):
+            return [seq]
     return []
 
 
@@ -254,7 +284,9 @@ def _checked(
     details: OutcomeDetails,
     user_replied: bool,
 ) -> ResultItemOut | None:
-    evidence = find_evidence(item.business_said, turns)
+    evidence = find_evidence(item.business_said, turns) or affirmed_evidence(
+        item.label, item.business_said, turns
+    )
     cost_ok = item.cost_cents is None or amount_said(item.cost_cents, turns)
     verified = bool(evidence) and cost_ok
 

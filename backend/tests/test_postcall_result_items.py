@@ -7,6 +7,7 @@ import pytest
 from app.contracts.generated import OutcomeDetails, ReportOutcomeArgs, ResultItemRef
 from app.postcall.result_items import (
     SeqTurn,
+    affirmed_evidence,
     amount_said,
     asked_text,
     breaks_rules,
@@ -108,6 +109,39 @@ def test_a_quote_of_fewer_than_two_words_proves_nothing(quote: str | None) -> No
 
 
 # --- amounts ----------------------------------------------------------------------------------
+
+
+# The Best Bakery call: the business agreed to the ice pack with a plain "Yes." only.
+ICE_PACK_YES: list[SeqTurn] = [
+    (1, "agent", "We'll skip the mochi then. I also need an ice pack with it. Can you include 1?"),
+    (2, "business", "Yes."),
+    (3, "agent", "Does it come with a cake topper, a knife, and candles?"),
+    (4, "business", "Yes. All included."),
+]
+
+
+def test_a_plain_yes_to_the_agents_question_about_the_row_is_evidence() -> None:
+    assert affirmed_evidence("Ice pack", "Yes.", ICE_PACK_YES) == [2]
+    assert affirmed_evidence("Ice pack", None, ICE_PACK_YES) == [2]
+    ice_pack = item(
+        ref={"kind": "extra"}, label="Ice pack", got="Ice pack included", status="as_asked",
+        business_said="Yes.",
+    )  # fmt: skip
+    (row,) = shown_result_items(report(ice_pack), BRIEF, ICE_PACK_YES, OutcomeDetails(), True)
+    assert (row.verified, row.evidence) == (True, [2])
+
+
+def test_a_plain_yes_backs_only_the_row_the_question_was_about() -> None:
+    # "Yes." answered the ice pack question, not the mochi mentioned before it.
+    assert affirmed_evidence("Mochi", "Yes.", ICE_PACK_YES) == []
+    # A quote that names something else is never replaced by a yes.
+    assert affirmed_evidence("Ice pack", "We include ice packs", ICE_PACK_YES) == []
+    # A yes to a statement, not a question, proves nothing.
+    statement: list[SeqTurn] = [(1, "agent", "I also need an ice pack."), (2, "business", "Yes.")]
+    assert affirmed_evidence("Ice pack", "Yes.", statement) == []
+    # Only straight after the agent's question.
+    late: list[SeqTurn] = [*ICE_PACK_YES[:1], (2, "business", "Hmm."), (3, "business", "Yes.")]
+    assert affirmed_evidence("Ice pack", "Yes.", late) == []
 
 
 def test_amount_said_in_digits_and_words() -> None:

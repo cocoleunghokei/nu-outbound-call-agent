@@ -1647,6 +1647,222 @@
         ]
       },
       "known_gap": "decide.py reads an offer with a date and time as a confirmation (README, Known gap). Remove this flag together with the fix."
+    },
+    {
+      "id": "recap_spelled_ordinal_restaurant",
+      "about": "From a real call (names changed): the agent's recap says 'December third', the business answers 'Yes.'. Booked.",
+      "called_at": "2026-12-01T19:04:00Z",
+      "report": {
+        "outcome": "booked",
+        "business_confirmed": true,
+        "details": {
+          "date": "2026-12-03",
+          "time": "20:00"
+        }
+      },
+      "ended_reason": "assistant-ended-call",
+      "transcript": [
+        [
+          "agent",
+          "Hi. I'm an AI assistant calling on behalf of Alex. This call is transcribed. I'd like to book a table for 6 on December third at 7."
+        ],
+        [
+          "business",
+          "Can we do 9 PM instead?"
+        ],
+        [
+          "agent",
+          "9 PM is a bit late for us. Sorry. Do you have anything closer to 7 PM?"
+        ],
+        [
+          "business",
+          "8 is fine, but we have no window seat. Is that okay?"
+        ],
+        [
+          "agent",
+          "That's fine. No window seat then. So that's December third at 8 PM for 6 under Alex. Is that all set?"
+        ],
+        [
+          "business",
+          "Yes."
+        ]
+      ],
+      "expect": {
+        "outcome": "booked",
+        "spoken": [
+          "calling_name"
+        ],
+        "summary": {
+          "date": "2026-12-03",
+          "time": "20:00"
+        }
+      }
+    },
+    {
+      "id": "recap_answered_yep_thanks_class",
+      "about": "From a real call (names changed): the agent recaps 'Thursday, December tenth at 7 PM', the business answers 'Yep. Thanks.'. A thanks after a yes is still a yes, and 'tenth' is the 10th. Booked.",
+      "called_at": "2026-12-01T19:27:00Z",
+      "report": {
+        "outcome": "booked",
+        "business_confirmed": true,
+        "details": {
+          "date": "2026-12-10",
+          "time": "19:00"
+        }
+      },
+      "ended_reason": "assistant-ended-call",
+      "transcript": [
+        [
+          "agent",
+          "Hi. I'm an AI assistant calling on behalf of Alex. This call is transcribed. I'd like to sign up for a weekly oil painting class."
+        ],
+        [
+          "business",
+          "We do offer oil painting. It will be 50 dollars a class."
+        ],
+        [
+          "business",
+          "The canvas and materials are not included in the fee, so you have to add 5 dollars on top for each class."
+        ],
+        [
+          "agent",
+          "So to confirm the oil painting, Thursday, December tenth at 7 PM. 55 dollars a class paid in cash on the day. Is that booked?"
+        ],
+        [
+          "business",
+          "Yeah. The oil painting class is booked. Would you like the sculpture class too?"
+        ],
+        [
+          "agent",
+          "No. Thanks. Just the oil painting for now. So that's Thursday, December tenth at 7 PM. 55 dollars a class in cash. Thanks very much."
+        ],
+        [
+          "business",
+          "Yep. Thanks."
+        ],
+        [
+          "agent",
+          "Have a good day. Goodbye."
+        ]
+      ],
+      "expect": {
+        "outcome": "booked",
+        "spoken": [
+          "calling_name"
+        ],
+        "summary": {
+          "date": "2026-12-10",
+          "time": "19:00"
+        }
+      }
+    },
+    {
+      "id": "recap_answered_it_works_class",
+      "about": "From a real call (names changed): the agent asks 'December 4th at 7 PM. Do you have a class then?', the business answers 'Yeah. It works.' then 'Yes. See you.'. Booked.",
+      "called_at": "2026-12-01T19:50:00Z",
+      "report": {
+        "outcome": "booked",
+        "business_confirmed": true,
+        "details": {
+          "date": "2026-12-04",
+          "time": "19:00"
+        }
+      },
+      "ended_reason": "assistant-ended-call",
+      "transcript": [
+        [
+          "agent",
+          "Hi. I'm an AI assistant calling on behalf of Alex. This call is transcribed. I'd like to book a pottery class."
+        ],
+        [
+          "business",
+          "Anything that starts on or after December 4th."
+        ],
+        [
+          "agent",
+          "Alex would like December 4th at 7 PM. Do you have a class then?"
+        ],
+        [
+          "business",
+          "Yeah. It works."
+        ],
+        [
+          "agent",
+          "Great. The booking is under Alex."
+        ],
+        [
+          "business",
+          "Yes. See you."
+        ],
+        [
+          "agent",
+          "Thanks very much. See you on December 4th. Goodbye."
+        ]
+      ],
+      "expect": {
+        "outcome": "booked",
+        "spoken": [
+          "calling_name"
+        ],
+        "summary": {
+          "date": "2026-12-04",
+          "time": "19:00"
+        }
+      }
+    },
+    {
+      "id": "recap_tomorrow_answered_sounds_good",
+      "about": "From a real call (names changed): called on Tue 1 Dec, the agent's recap says 'Ready tomorrow at 1 PM', the business answers 'Sounds good.'. Tomorrow can only be 2 Dec. Booked.",
+      "called_at": "2026-12-01T20:00:00Z",
+      "report": {
+        "outcome": "booked",
+        "business_confirmed": true,
+        "details": {
+          "date": "2026-12-02",
+          "time": "13:00"
+        }
+      },
+      "ended_reason": "assistant-ended-call",
+      "transcript": [
+        [
+          "agent",
+          "Hi. I'm an AI assistant calling on behalf of Alex. This call is transcribed. I'd like to order a birthday cake for pickup tomorrow at 1 PM. It must be nut free."
+        ],
+        [
+          "business",
+          "No. The cake has no nuts."
+        ],
+        [
+          "agent",
+          "Good. I also need an ice pack with it. Can you include 1?"
+        ],
+        [
+          "business",
+          "Yes."
+        ],
+        [
+          "agent",
+          "Perfect. So that's a black tea cake. Nut free, with an ice pack, topper, knife, and candles. Ready tomorrow at 1 PM. Thanks so much. Goodbye."
+        ],
+        [
+          "business",
+          "Sounds good."
+        ],
+        [
+          "agent",
+          "Goodbye."
+        ]
+      ],
+      "expect": {
+        "outcome": "booked",
+        "spoken": [
+          "calling_name"
+        ],
+        "summary": {
+          "date": "2026-12-02",
+          "time": "13:00"
+        }
+      }
     }
   ]
 }

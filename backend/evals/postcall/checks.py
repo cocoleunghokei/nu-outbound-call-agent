@@ -32,6 +32,7 @@ from typing import Any, Literal
 from app.contracts.generated import OutcomeDetails, ReportOutcomeArgs
 from app.postcall.decide import (
     NEEDS_EVIDENCE,
+    Turn,
     call_days_for,
     confirmed_details,
     decide_outcome,
@@ -79,6 +80,9 @@ class PostcallCase:
     events: list[dict[str, Any]]
     expect: dict[str, Any]
     known_gap: str | None = None
+    # The whole call in order, as production passes it: a plain "yes" from the business only
+    # proves something when it can be matched to the agent line it answered.
+    turns: list[Turn] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -126,6 +130,7 @@ def load_cases() -> tuple[dict[str, str], list[PostcallCase]]:
                 events=list(raw.get("events", [])),
                 expect=dict(raw["expect"]),
                 known_gap=raw.get("known_gap"),
+                turns=[(role, text) for role, text in transcript],
             )
         )
     return profile, cases
@@ -169,6 +174,7 @@ def evaluate(case: PostcallCase, profile: dict[str, str]) -> CaseReport:
         case.business_lines,
         pause_capped=case.pause_capped,
         call_days=case.call_days,
+        turns=case.turns,
     )
     report.outcome_ms = (time.perf_counter() - start) * 1000
     expected = case.expect["outcome"]
@@ -209,7 +215,12 @@ def evaluate(case: PostcallCase, profile: dict[str, str]) -> CaseReport:
             and decision.outcome == case.report.outcome.value
         )
         shown = (
-            confirmed_details(case.report.details, case.business_lines, call_days=case.call_days)
+            confirmed_details(
+                case.report.details,
+                case.business_lines,
+                call_days=case.call_days,
+                turns=case.turns,
+            )
             if accepted and case.report is not None
             else OutcomeDetails()
         )

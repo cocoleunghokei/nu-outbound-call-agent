@@ -17,6 +17,7 @@ from app.postcall.decide import (
     is_question,
     is_refusal,
     mentions_date,
+    mentions_relative_day,
     mentions_time,
     mentions_weekday,
     parse_time,
@@ -651,6 +652,51 @@ def test_the_pottery_class_recap_answered_with_it_works_is_booked() -> None:
         turns=turns,
     )
     assert decision.outcome == "booked"
+
+
+def test_mentions_relative_day_needs_one_call_day() -> None:
+    dec_1 = [date(2026, 12, 1)]
+    assert mentions_relative_day("ready tomorrow at 1 pm.", date(2026, 12, 2), dec_1)
+    assert mentions_relative_day("see you tonight at 7.", date(2026, 12, 1), dec_1)
+    assert not mentions_relative_day("ready tomorrow at 1 pm.", date(2026, 12, 3), dec_1)
+    assert not mentions_relative_day("the day after tomorrow.", date(2026, 12, 2), dec_1)
+    assert not mentions_relative_day("ready tomorrow.", date(2026, 12, 2), [])
+    # Near midnight the call could be on two days, so "tomorrow" is unclear.
+    assert not mentions_relative_day(
+        "ready tomorrow.", date(2026, 12, 2), [date(2026, 12, 1), date(2026, 12, 2)]
+    )
+
+
+def test_the_cake_recap_for_tomorrow_answered_with_sounds_good_is_booked() -> None:
+    # The Best Bakery call: the agent's recap says "tomorrow at 1 PM", the business "Sounds good."
+    turns: list[Turn] = [
+        ("agent", "I also need an ice pack with it. Can you include 1?"),
+        ("business", "Yes."),
+        (
+            "agent",
+            "Perfect. So that's a black tea cake. Nut free, with an ice pack, topper, knife, and "
+            "candles. Ready tomorrow at 1 PM. Thanks so much. Goodbye.",
+        ),
+        ("business", "Sounds good."),
+        ("agent", "Goodbye."),
+    ]
+    cake = report(outcome="booked", details={"date": "2026-12-02", "time": "13:00"})
+    decision = decide_outcome(
+        cake, "assistant-ended-call", business_of(turns), call_days=[date(2026, 12, 1)], turns=turns
+    )
+    assert decision.outcome == "booked"
+    # The same recap for the wrong day is not the agreed date.
+    wrong = report(outcome="booked", details={"date": "2026-12-03", "time": "13:00"})
+    assert (
+        decide_outcome(
+            wrong,
+            "assistant-ended-call",
+            business_of(turns),
+            call_days=[date(2026, 12, 1)],
+            turns=turns,
+        ).outcome
+        == "needs_follow_up"
+    )
 
 
 def test_a_yes_before_a_later_refusal_does_not_count() -> None:

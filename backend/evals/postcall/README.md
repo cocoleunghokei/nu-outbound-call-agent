@@ -17,7 +17,7 @@ Each case in `cases.json` is one ended call:
 - `report`: the agent's `report_outcome` arguments, or `null` if it never reported
 - `called_at` (optional): when the call happened, in UTC (`2026-11-17T19:00:00Z`). Without it a weekday such as "Thursday" can't confirm a date
 - `ended_reason`: Vapi's end reason, and `pause_capped` if the pause cap ended the call
-- `transcript`: the lines in order, as `["agent" | "business", text]`
+- `transcript`: the lines in order, as `["agent" | "business", text]`. The checks get the whole conversation, as production does, so a plain "yes" from the business can count as agreeing to the agent's recap
 - `events`: the agent's decisions and pings in call order (used by item 13). A ping may have a `reply`: the user's answer. No `reply` means the user never answered
 - `known_gap` (optional): why the code doesn't give the right answer yet. See Known gap below
 - `expect`: the right answers
