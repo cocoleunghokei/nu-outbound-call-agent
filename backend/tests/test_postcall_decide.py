@@ -314,6 +314,17 @@ def test_mentions_date_needs_month_and_day() -> None:
     assert mentions_date("that's october 24, 2026.", day)
 
 
+def test_mentions_date_accepts_a_spelled_out_ordinal() -> None:
+    # The agent says "December third" and the transcript keeps it as words.
+    day = date(2026, 12, 3)
+    for said in ("december third", "the third of december", "dec third"):
+        assert mentions_date(f"that's {said}.", day), said
+    assert not mentions_date("that's december thirteenth.", day)
+    assert not mentions_date("that's december thirty-third.", day)
+    assert mentions_date("that's october twenty-fourth.", date(2026, 10, 24))
+    assert mentions_date("that's october twenty fourth.", date(2026, 10, 24))
+
+
 # --- what was shared (PO-3) ----------------------------------------------------------------
 
 
@@ -530,6 +541,21 @@ def test_the_date_can_be_in_the_proposal_itself() -> None:
         turns=turns,
     )
     assert monday.outcome == "booked"
+
+
+def test_a_yes_to_the_whole_recap_is_booked_when_a_nice_to_have_was_dropped() -> None:
+    # The window seat was a nice to have; the business agreed to the recap with a plain "Yes."
+    turns: list[Turn] = [
+        ("business", "We have no window seats."),
+        (
+            "agent",
+            "That's fine. No window seat then. So that's December third at 8 PM for 6 under "
+            "Ho K. Is that all set?",
+        ),
+        ("business", "Yes."),
+    ]
+    dec_3_8pm = report(outcome="booked", details={"date": "2026-12-03", "time": "20:00"})
+    assert decide_turns(dec_3_8pm, turns) == "booked"
 
 
 def test_a_yes_to_a_proposal_with_another_date_is_not_the_agreed_date() -> None:

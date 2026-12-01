@@ -84,17 +84,6 @@ export function CallResultView({ result, onBack }: CallResultViewProps) {
             </section>
           )}
 
-          {result.openItems.length > 0 && (
-            <section className="cr-group cr-open" aria-labelledby="cr-open">
-              <h3 id="cr-open">Open items</h3>
-              <ul className="cr-plain">
-                {result.openItems.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-
           <section className="cr-group" aria-labelledby="cr-decisions">
             <h3 id="cr-decisions">
               Decisions and reasons

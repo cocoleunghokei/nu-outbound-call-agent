@@ -581,10 +581,37 @@ def mentions_time(text: str, agreed: tuple[int, int], *, spoken: bool = False) -
     return False
 
 
+_ORDINAL_UNITS = (
+    "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth",
+)  # fmt: skip
+_ORDINAL_TEENS = (
+    "tenth", "eleventh", "twelfth", "thirteenth", "fourteenth", "fifteenth", "sixteenth",
+    "seventeenth", "eighteenth", "nineteenth",
+)  # fmt: skip
+
+
+def _ordinal_words(day: int) -> str:
+    """The spoken ordinal for a day of the month, as a regex: 3 is "third", 24 is
+    "twenty-fourth" (also "twenty fourth"), 30 is "thirtieth"."""
+    if day <= 9:
+        return _ORDINAL_UNITS[day - 1]
+    if day <= 19:
+        return _ORDINAL_TEENS[day - 10]
+    tens, unit = divmod(day, 10)
+    if unit == 0:
+        return {2: "twentieth", 3: "thirtieth"}[tens]
+    return rf"{ {2: 'twenty', 3: 'thirty'}[tens] }[-\s]{_ORDINAL_UNITS[unit - 1]}"
+
+
+_ANY_DAY_WORD = (
+    r"(?:\d{1,2}(?:st|nd|rd|th)?|" + "|".join(_ordinal_words(n) for n in range(31, 0, -1)) + ")"
+)
+
+
 def _date_patterns(day: date) -> tuple[str, str]:
     month = _MONTHS[day.month - 1]
     months = rf"(?:{month}|{month[:3]}\.?)"
-    number = rf"{day.day}(?:st|nd|rd|th)?"
+    number = rf"(?:{day.day}(?:st|nd|rd|th)?|{_ordinal_words(day.day)})"
     return (
         rf"\b{months}\s+(?:the\s+)?{number}(?!\d)",  # october 24, oct 24th
         rf"(?<!\d){number}\s+(?:of\s+)?{months}\b",  # 24th of october, 24 october
@@ -641,7 +668,7 @@ def mentions_weekday(text: str, agreed: date, call_days: Collection[date]) -> bo
 def _names_a_month_day(text: str) -> bool:
     """True if ``text`` (lowercased) names any month and day, such as "november 26"."""
     months = "|".join(rf"{m}|{m[:3]}\.?" for m in _MONTHS)
-    day = r"\d{1,2}(?:st|nd|rd|th)?"
+    day = _ANY_DAY_WORD
     return (
         re.search(rf"\b(?:{months})\s+(?:the\s+)?{day}(?!\d)", text) is not None
         or re.search(rf"(?<!\d){day}\s+(?:of\s+)?(?:{months})\b", text) is not None
