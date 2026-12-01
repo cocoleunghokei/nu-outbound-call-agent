@@ -16,13 +16,14 @@ import { accessToken } from '../lib/accessToken'
 import { fieldValue, isOnboarded, type LoadedProfile } from '../lib/profile'
 import { ensureSession, SignInFailedError, type Account } from '../lib/session'
 import { createApiClient, normaliseBaseUrl } from './api'
+import type { Interpreter } from './interpret'
 import { apiStarter, demoStarter, type Starter } from './start'
 
 export type DemoReason = 'no_api_url' | 'no_supabase' | 'sign_in_failed' | 'no_session'
 
 export type DataMode =
   | { kind: 'demo'; reason: DemoReason; starter: Starter }
-  | { kind: 'api'; account: Account; starter: Starter }
+  | { kind: 'api'; account: Account; starter: Starter; interpret: Interpreter }
 
 /** Returns the current access token, or null when signed out. */
 export type TokenSource = () => Promise<string | null>
@@ -81,5 +82,5 @@ export async function resolveDataMode(
   if (!token) return { kind: 'demo', reason: 'no_session', starter: demoStarter }
 
   const client = createApiClient({ baseUrl, getToken, fetch: fetchImpl })
-  return { kind: 'api', account, starter: apiStarter(client) }
+  return { kind: 'api', account, starter: apiStarter(client), interpret: (request) => client.interpretGoal(request) }
 }

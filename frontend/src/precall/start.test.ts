@@ -33,6 +33,7 @@ function fakeClient(overrides: Partial<ApiClient> = {}) {
     getBrief: vi.fn<ApiClient['getBrief']>(),
     replaceBrief: vi.fn<ApiClient['replaceBrief']>(async (_id, brief) => saved(brief)),
     startCall: vi.fn<ApiClient['startCall']>(async () => ({ call_id: 'call-1' })),
+    interpretGoal: vi.fn<ApiClient['interpretGoal']>(async () => null),
     ...overrides,
   }
   return client

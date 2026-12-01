@@ -115,6 +115,34 @@ describe('createApiClient', () => {
   })
 })
 
+describe('interpretGoal', () => {
+  const request = { goal: 'hire a tennis coach, preferably female', business_name: 'Tennis Academy', phone_e164: '+13392133532' }
+  const interpreted = {
+    brief: {},
+    interpretation: { llm_used: true, reason: null, goal_summary: 'hire a female tennis coach', suggested_constraints: ['Female coach'], suggested_preferences: [], questions_to_ask_user: [] },
+  }
+
+  it('posts the custom draft to /briefs/interpret, without an Idempotency-Key, and reads the suggestions', async () => {
+    const { client, call } = setup(() => json(200, interpreted))
+    await expect(client.interpretGoal(request)).resolves.toMatchObject({ suggestedConstraints: ['Female coach'] })
+    expect(call().url).toBe('https://api.test/briefs/interpret')
+    expect(call().init.method).toBe('POST')
+    expect(JSON.parse(call().init.body as string)).toEqual({ template_key: null, ...request })
+    expect(call().headers['Idempotency-Key']).toBeUndefined()
+    expect(call().headers.Authorization).toBe('Bearer jwt-abc')
+  })
+
+  it('resolves to null when the AI step did not run', async () => {
+    const { client } = setup(() => json(200, { brief: {}, interpretation: { llm_used: false, reason: 'llm_not_configured', goal_summary: 'x' } }))
+    await expect(client.interpretGoal(request)).resolves.toBeNull()
+  })
+
+  it('throws the error from the server, such as the hourly limit', async () => {
+    const { client } = setup(() => json(429, { error: { code: 'rate_limited', message: 'Slow down', retryable: true } }))
+    await expect(client.interpretGoal(request)).rejects.toMatchObject({ code: 'rate_limited', status: 429, retryable: true })
+  })
+})
+
 describe('parseApiError', () => {
   it('falls back to a generic error for a body without the shared shape', () => {
     expect(parseApiError(502, '<html>Bad gateway</html>')).toMatchObject({ code: 'http_502', status: 502, retryable: true })

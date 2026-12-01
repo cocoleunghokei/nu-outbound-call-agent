@@ -17,6 +17,7 @@ import {
 } from './chat'
 import { SKIP_LABEL, type Clarification } from './clarify'
 import { fakeProfile, fakeTemplates } from './fakeBriefs'
+import type { Interpretation } from './interpret'
 
 const ctx: ChatContext = { profile: fakeProfile, templates: fakeTemplates }
 const reduce = chatReducer(ctx)
@@ -214,6 +215,81 @@ describe('template form (PC-2, PC-4)', () => {
   it('asks no template questions for a custom call', () => {
     const s = run({ type: 'pick_custom' }, send('Hold a cake'), send('Sunrise Bakery'), send('617 555 0122'))
     expect(s.listKey).toBe('constraints')
+  })
+})
+
+describe('suggestions from the AI step', () => {
+  const COACH: Interpretation = {
+    goalSummary: 'hire a female tennis coach',
+    suggestedConstraints: ['Female coach', 'Beginner friendly'],
+    suggestedPreferences: ['Evening lessons'],
+    questionsToAsk: ['What skill level are you?'],
+  }
+  const interpreted = (interpretation: Interpretation = COACH): ChatAction => ({ type: 'interpreted', interpretation })
+  /** A custom tennis-coach call that has just reached the must-haves question. */
+  const atMustHaves = () =>
+    run({ type: 'pick_custom' }, send('hire a tennis coach, preferably female'), send('Tennis Academy'), send('339 213 3532'))
+
+  it('offers the suggested must-haves as chips and says what the business may ask', () => {
+    const s = reduce(atMustHaves(), interpreted())
+    expect(lastAgent(s)).toBe(
+      'Based on your request, here are some must-haves to consider. Tap one to add it, or type your own. The business may also ask: What skill level are you?',
+    )
+    expect(s.chips.map((c) => c.label)).toEqual(['Female coach', 'Beginner friendly', 'Nothing specific'])
+  })
+
+  it('adds a tapped suggestion to the must-haves and stops offering it', () => {
+    let s = reduce(atMustHaves(), interpreted())
+    s = reduce(s, s.chips[0].action)
+    expect(s.draft.constraints).toEqual([{ text: 'Female coach' }])
+    expect(s.chips.map((c) => c.label)).toEqual(['Beginner friendly', "That's all"])
+  })
+
+  it('offers the suggested nice-to-haves when that question comes', () => {
+    let s = reduce(atMustHaves(), interpreted())
+    s = reduce(s, done('Nothing specific'))
+    expect(s.listKey).toBe('preferences')
+    expect(s.chips.map((c) => c.label)).toEqual(['Evening lessons', 'Nothing'])
+  })
+
+  it('keeps the suggestions for the next question when the user has moved on, without a new message', () => {
+    let s = reduce(atMustHaves(), done('Nothing specific'))
+    const before = s.messages.length
+    s = reduce(s, interpreted({ ...COACH, suggestedConstraints: [] }))
+    expect(s.listKey).toBe('preferences')
+    expect(s.chips.map((c) => c.label)).toEqual(['Evening lessons', 'Nothing'])
+    expect(s.messages.length).toBe(before + 1)
+  })
+
+  it('does not offer what the user already typed', () => {
+    let s = reduce(atMustHaves(), send('female coach'))
+    s = reduce(s, interpreted())
+    expect(s.chips.map((c) => c.label)).toEqual(['Beginner friendly', "That's all"])
+  })
+
+  it('is ignored once the plan is being reviewed, and for the home screen', () => {
+    const finished = [done('Nothing specific'), done('Nothing'), done('Nothing, ask me'), done('Nothing, ask me')].reduce(reduce, atMustHaves())
+    expect(finished.stage).toBe('draft_ready')
+    expect(reduce(finished, interpreted())).toBe(finished)
+    const home = initialChatState(ctx)
+    expect(reduce(home, interpreted())).toBe(home)
+  })
+
+  it('forgets the suggestions when the goal is edited or the chat restarts', () => {
+    const review = [done('Nothing specific'), done('Nothing'), done('Nothing, ask me'), done('Nothing, ask me')].reduce(
+      reduce,
+      reduce(atMustHaves(), interpreted()),
+    )
+    expect(review.suggested.constraints).toEqual(['Female coach', 'Beginner friendly'])
+    expect(reduce(review, { type: 'edit', target: 'goal' }).suggested).toEqual({ constraints: [], preferences: [] })
+    expect(reduce(review, { type: 'restart' }).suggested).toEqual({ constraints: [], preferences: [] })
+  })
+
+  it('asks custom calls the nice-to-have question without an example about another request', () => {
+    const s = reduce(atMustHaves(), done('Nothing specific'))
+    expect(lastAgent(s)).toBe('Anything that would be nice to have, but is not required?')
+    expect(s.placeholder).toBe('Something you would like')
+    expect(atMustHaves().placeholder).toBe('A must-have')
   })
 })
 

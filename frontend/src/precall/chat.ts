@@ -13,6 +13,7 @@
 import { buildBrief, type BuiltBrief } from './brief'
 import { defaultSharing, missingTemplateFields, profileLabel, withProfileField, type CallAnswers } from './missing'
 import { SKIP_LABEL, answerItems, answerLabel, type Clarification } from './clarify'
+import { MAX_SUGGESTIONS, type Interpretation } from './interpret'
 import { checkPhone } from './phone'
 import type { BriefConstraint, CallTemplate, ProfileField } from './types'
 
@@ -91,6 +92,11 @@ export type ChatAction =
   | { type: 'clarify'; questions: Clarification[] }
   /** The user's reply to the question being asked: an index into its answers, or "not sure". */
   | { type: 'clarify_answer'; choice: number | 'skip' }
+  /**
+   * The server's AI step read a custom goal (`interpret.ts`). Its suggestions become one-tap
+   * chips on the must-have and nice-to-have questions. Ignored once the plan is being reviewed.
+   */
+  | { type: 'interpreted'; interpretation: Interpretation }
 
 /**
  * What the review card can send back to the chat: the custom goal, the
@@ -145,6 +151,8 @@ export interface ChatState {
   formError: string | null
   /** The server's questions still to ask; the first is being asked. Start waits until it is empty. */
   clarify: Clarification[]
+  /** Suggestions the AI step made for this custom call, offered as chips on the matching list. */
+  suggested: Record<'constraints' | 'preferences', string[]>
   nextId: number
 }
 
@@ -162,6 +170,8 @@ export const LIST_MAX_ITEMS = 5
 export const LIST_ITEM_MAX = 200
 
 const DEFAULT_PLACEHOLDER = 'Send a message'
+
+const NO_SUGGESTIONS: ChatState['suggested'] = { constraints: [], preferences: [] }
 
 const PROMPTS: Record<'goal' | 'business_name' | 'phone', { text: string; placeholder: string }> = {
   goal: {
@@ -186,6 +196,10 @@ interface ListPrompt {
   placeholder: string
   /** One-tap suggestions that add an item. */
   suggestions?: string[]
+  /** Question for a custom call, whose request is already known: no unrelated examples. */
+  askCustom?: string
+  /** Composer hint for a custom call, without an example about some other request. */
+  placeholderCustom?: string
 }
 
 const LIST_PROMPTS: Record<ListKey, ListPrompt> = {
@@ -194,9 +208,11 @@ const LIST_PROMPTS: Record<ListKey, ListPrompt> = {
     again: () => 'Got it. Anything else that must be true?',
     none: 'Nothing specific',
     placeholder: 'A must-have, e.g. before 3pm',
+    placeholderCustom: 'A must-have',
   },
   preferences: {
     ask: 'Anything that would be nice to have, but is not required? For example, "a window seat".',
+    askCustom: 'Anything that would be nice to have, but is not required?',
     again: () => 'Noted. Anything else that would be nice?',
     none: 'Nothing',
     placeholder: 'Something you would like',
@@ -206,6 +222,7 @@ const LIST_PROMPTS: Record<ListKey, ListPrompt> = {
     again: () => 'Saved. Anything else you would be OK with?',
     none: 'Nothing, ask me',
     placeholder: 'Something you are OK with, e.g. Friday morning',
+    placeholderCustom: 'Something you are OK with instead',
   },
   never_agree: {
     ask: 'Anything I should never agree to?',
@@ -258,14 +275,29 @@ function waitFor(state: ChatState, field: 'goal' | 'business_name' | 'phone'): C
 }
 
 /** Chips while filling a list: suggestions not yet added, then the finish chip. */
-function listChips(key: ListKey, items: ListItem[]): Chip[] {
+function listChips(key: ListKey, items: ListItem[], suggested: string[] = []): Chip[] {
   const prompt = LIST_PROMPTS[key]
   const added = new Set(items.map((i) => i.text.toLowerCase()))
-  const suggestions = (prompt.suggestions ?? [])
+  const suggestions = [...suggested, ...(prompt.suggestions ?? [])]
     .filter((text) => !added.has(text.toLowerCase()))
     .map((text) => ({ label: text, action: { type: 'send', text } as const }))
   const finish = items.length === 0 ? prompt.none : "That's all"
   return [...suggestions, { label: finish, action: { type: 'list_done', label: finish }, quiet: true }]
+}
+
+/** Custom calls already told us what they want, so their prompts carry no example about another request. */
+function isCustom(draft: Partial<CallDraft>): boolean {
+  return draft.template_key === null
+}
+
+function listPlaceholder(state: ChatState, key: ListKey): string {
+  const prompt = LIST_PROMPTS[key]
+  return isCustom(state.draft) ? (prompt.placeholderCustom ?? prompt.placeholder) : prompt.placeholder
+}
+
+/** What the AI step suggested for this list (must-haves and nice-to-haves only). */
+function suggestionsFor(state: ChatState, key: ListKey): string[] {
+  return key === 'constraints' || key === 'preferences' ? state.suggested[key] : []
 }
 
 /** Ask for a PC-5 list: `text` is the question or the "anything else?" follow-up. */
@@ -275,8 +307,8 @@ function waitForListItem(state: ChatState, key: ListKey, text: string): ChatStat
     ...say(state, 'agent', text),
     awaiting: 'list_item',
     listKey: key,
-    placeholder: LIST_PROMPTS[key].placeholder,
-    chips: listChips(key, items),
+    placeholder: listPlaceholder(state, key),
+    chips: listChips(key, items, suggestionsFor(state, key)),
   }
 }
 
@@ -294,6 +326,7 @@ function showHome(state: ChatState, ctx: ChatContext, text: string): ChatState {
     draft: {},
     formError: null,
     clarify: [],
+    suggested: NO_SUGGESTIONS,
   }
 }
 
@@ -312,6 +345,7 @@ export function initialChatState(ctx: ChatContext): ChatState {
     draft: {},
     formError: null,
     clarify: [],
+    suggested: NO_SUGGESTIONS,
     nextId: 1,
   }
   return showHome(
@@ -340,9 +374,13 @@ function askNext(state: ChatState): ChatState {
     let text = LIST_PROMPTS[nextList].ask
     if (prefilled.length > 0) {
       text = `I've added the usual must-haves for this call: ${prefilled.map((i) => i.text).join('; ')}. Anything else that must be true?`
-    } else if (nextList === 'constraints' && d.template_key === null) {
+    } else if (isCustom(d)) {
       // A custom call already told us what it wants: repeat it instead of asking from scratch with unrelated examples.
-      text = `You asked for: "${d.goal}". Does anything else have to be true for this to work?`
+      const prompt = LIST_PROMPTS[nextList]
+      text =
+        nextList === 'constraints'
+          ? `You asked for: "${d.goal}". Does anything else have to be true for this to work?`
+          : (prompt.askCustom ?? prompt.ask)
     }
     return waitForListItem(state, nextList, text)
   }
@@ -676,7 +714,9 @@ export function chatReducer(ctx: ChatContext) {
         const withUser = say({ ...state, chips: [], clarify: [] }, 'user', EDIT_LABELS[action.target])
         // A template call is edited in the form, with everything already filled in.
         if (state.draft.template_key) return { ...withUser, stage: 'form', formError: null, placeholder: FORM_PLACEHOLDER }
-        return askNext({ ...withUser, stage: 'collecting', draft: editDraft(state.draft, action.target) })
+        // A new goal makes the AI's suggestions for the old one stale.
+        const suggested = action.target === 'goal' ? NO_SUGGESTIONS : state.suggested
+        return askNext({ ...withUser, stage: 'collecting', suggested, draft: editDraft(state.draft, action.target) })
       }
       case 'start': {
         const review = reviewOf(state, ctx)
@@ -718,6 +758,27 @@ export function chatReducer(ctx: ChatContext) {
         const next = { ...asked, draft, clarify: rest }
         if (rest.length > 0) return askClarification(next, false)
         return { ...say(next, 'agent', "Thanks, that's all I needed. Tap Start when you're ready."), chips: [] }
+      }
+      case 'interpreted': {
+        if (state.stage !== 'collecting') return state
+        const added = (key: 'constraints' | 'preferences') => new Set((state.draft[key] ?? []).map((i) => i.text.toLowerCase()))
+        const fresh = (key: 'constraints' | 'preferences', texts: string[]) =>
+          texts.filter((t) => !added(key).has(t.toLowerCase())).slice(0, MAX_SUGGESTIONS)
+        const suggested = {
+          constraints: fresh('constraints', action.interpretation.suggestedConstraints),
+          preferences: fresh('preferences', action.interpretation.suggestedPreferences),
+        }
+        const stored = { ...state, suggested }
+        const key = state.listKey
+        // Only say something when the question on screen has ideas to tap; later lists show theirs when asked.
+        if (state.awaiting !== 'list_item' || (key !== 'constraints' && key !== 'preferences') || suggested[key].length === 0) {
+          return stored
+        }
+        const what = key === 'constraints' ? 'must-haves' : 'nice-to-haves'
+        const asks = action.interpretation.questionsToAsk
+        const businessMayAsk = asks.length > 0 ? ` The business may also ask: ${asks.join(' ')}` : ''
+        const message = `Based on your request, here are some ${what} to consider. Tap one to add it, or type your own.${businessMayAsk}`
+        return { ...say(stored, 'agent', message), chips: listChips(key, state.draft[key] ?? [], suggested[key]) }
       }
       case 'note': {
         const text = action.text.trim()
