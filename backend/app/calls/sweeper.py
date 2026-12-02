@@ -1,6 +1,7 @@
 """The sweeper: closes pings nobody answered in time (DC-9), ends calls paused past the cap
-(DC-11), runs pending tool calls and settles calls whose creation had no clear result
-(``app/calls/reconcile.py``).
+(DC-11), opens a question when the agent said it would check but never asked
+(``app/calls/stall.py``), runs pending tool calls and settles calls whose creation had no clear
+result (``app/calls/reconcile.py``).
 
 The timeout loses to a reply that reached the ping's row lock first: both sides re-check the
 ping under that lock against ``clock_timestamp()``, so exactly one of them closes it.
@@ -19,6 +20,7 @@ from app.calls import messages
 from app.calls.commands import PAUSE_CAP_S, begin_ending
 from app.calls.pings import close_ping, ping_for_update
 from app.calls.reconcile import mark_stale_creating, resolve_uncertain
+from app.calls.stall import open_stalled_questions
 from app.calls.store import CONTROL_TIMEOUT, calling_name, is_ending, queue_control
 from app.calls_lock import CallNotFound, lock_call
 from app.events import append_event
@@ -29,6 +31,7 @@ from app.webhooks.vapi import dispatch_pending
 logger = logging.getLogger(__name__)
 
 SWEEP_EVERY_S = 0.5
+STALL_EVERY_S = 1.0
 DISPATCH_EVERY_S = 5.0
 RECONCILE_EVERY_S = 10.0
 
@@ -152,17 +155,22 @@ async def _end_paused(pool: AsyncConnectionPool[Any], call_id: UUID) -> bool:
 
 
 async def sweeper(ctx: AppContext) -> None:
-    """Worker: every 0.5 s expire due pings and end overdue pauses; every 5 s run pending
-    tool calls; every 10 s settle calls whose creation had no clear result."""
+    """Worker: every 0.5 s expire due pings and end overdue pauses; every 1 s open a question
+    on stalled calls; every 5 s run pending tool calls; every 10 s settle calls whose creation
+    had no clear result."""
     if ctx.pool is None:
         return
     voice = get_voice(ctx.settings)
     loop = asyncio.get_running_loop()
     next_dispatch = 0.0
     next_reconcile = 0.0
+    next_stall = 0.0
     while True:
         await expire_due_pings(ctx.pool)
         await end_overdue_pauses(ctx.pool)
+        if loop.time() >= next_stall:
+            await open_stalled_questions(ctx.pool)
+            next_stall = loop.time() + STALL_EVERY_S
         if loop.time() >= next_dispatch:
             await dispatch_pending(ctx.pool, tools=ctx.registries.tools)
             next_dispatch = loop.time() + DISPATCH_EVERY_S

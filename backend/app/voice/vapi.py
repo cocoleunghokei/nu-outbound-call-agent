@@ -79,6 +79,7 @@ _PATH_SEGMENTS = frozenset(
         "firstMessage",
         "firstMessageMode",
         "maxDurationSeconds",
+        "silenceTimeoutSeconds",
         "customer",
         "number",
         "phoneNumberId",

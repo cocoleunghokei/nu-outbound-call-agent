@@ -25,6 +25,7 @@ from tests.calls_helpers import (
     seed_call,
 )
 from tests.conftest import FreshCall, SupabaseEnv, create_fresh_call
+from tests.test_calls_stall import add_line
 from tests.test_webhooks import post, rows, serve
 
 pytestmark = pytest.mark.db
@@ -364,6 +365,57 @@ def test_instruction_is_logged_and_queued_quietly(supabase_env: SupabaseEnv) -> 
         assert message["triggerResponseEnabled"] is False
         assert message["message"]["role"] == "system"
         assert "instruction: ask if they have Saturday." in message["message"]["content"]
+
+    asyncio.run(scenario())
+
+
+def test_an_instruction_wakes_an_agent_stuck_in_silence(supabase_env: SupabaseEnv) -> None:
+    # The real call: the agent promised to check with the user, never asked, and went quiet.
+    # An instruction added quietly would wait for a turn that never comes.
+    db = supabase_env.db_url
+    call = seed_call(db)
+
+    async def scenario() -> None:
+        await add_line(db, call, "business", "Can I have your address?", 12)
+        await add_line(db, call, "agent", "Let me check with Alex on that.", 10)
+        async with serve(make_app(db)) as client:
+            assert (await instruct(client, call, "Northeastern University")).status_code == 200
+        (queued,) = [o for o in await control(db, call) if o["kind"] == "instruction"]
+        message = queued["payload"]["message"]
+        assert message["triggerResponseEnabled"] is True
+        assert (
+            "Northeastern University. The line is quiet: use it now."
+            in (message["message"]["content"])
+        )
+
+    asyncio.run(scenario())
+
+
+def test_an_instruction_stays_quiet_while_someone_is_talking(supabase_env: SupabaseEnv) -> None:
+    db = supabase_env.db_url
+    call = seed_call(db)
+
+    async def scenario() -> None:
+        await add_line(db, call, "business", "We also have a lunch special today.", 1)
+        async with serve(make_app(db)) as client:
+            assert (await instruct(client, call, "ask about the special")).status_code == 200
+        (queued,) = [o for o in await control(db, call) if o["kind"] == "instruction"]
+        assert queued["payload"]["message"]["triggerResponseEnabled"] is False
+
+    asyncio.run(scenario())
+
+
+def test_an_instruction_stays_quiet_while_a_question_is_open(supabase_env: SupabaseEnv) -> None:
+    # The user's answer to the open question is what wakes the agent then.
+    db = supabase_env.db_url
+    call = seed_call(db, status="waiting_on_you")
+
+    async def scenario() -> None:
+        await add_line(db, call, "business", "Can I have your address?", 12)
+        async with serve(make_app(db)) as client:
+            assert (await instruct(client, call, "Northeastern University")).status_code == 200
+        (queued,) = [o for o in await control(db, call) if o["kind"] == "instruction"]
+        assert queued["payload"]["message"]["triggerResponseEnabled"] is False
 
     asyncio.run(scenario())
 

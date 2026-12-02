@@ -51,6 +51,11 @@ MODEL = {
 # Voice and transcriber as used in the probe kit; tune after the Vapi session.
 VOICE = {"provider": "vapi", "voiceId": "Clara"}
 TRANSCRIBER = {"provider": "deepgram", "model": "nova-3", "language": "en-US"}
+# Vapi ends a call after this much silence (``silence-timed-out``). Set here, not left to Vapi's
+# default (about 30 s), so a business waiting while the user answers isn't cut off: with a
+# question open, the "still checking" line plays every 15 s, and the stall safety net
+# (app/calls/stall.py) opens a question 5 s after an agent that promised to check went quiet.
+SILENCE_TIMEOUT_S = 60
 
 
 def build_assistant_config(
@@ -84,4 +89,5 @@ def build_assistant_config(
         "artifactPlan": {"recordingEnabled": False, "transcriptPlan": {"enabled": True}},
         "monitorPlan": {"listenEnabled": True, "controlEnabled": True},
         "maxDurationSeconds": max_duration_s,
+        "silenceTimeoutSeconds": SILENCE_TIMEOUT_S,
     }
