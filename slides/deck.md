@@ -118,83 +118,89 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 
 ---
 
-<!-- slide 8 · layout: 12-stat-row · header: Q&A · THE PAUSE -->
+<!-- slide 8 · layout: 12-stat-row · header: BEHIND THE PAUSE -->
 # One question, one answer, no dead air.
 
-**0.5 s** · We answer the agent's ask_user before the line goes quiet.
+**0.5 s** · Our server answers the agent, so the line never stalls.
 
 **15 s** · "Thanks for holding" plays while you decide.
 
-**45 s** · Your reply window. Tap or timeout: exactly one wins.
+**45 s** · Your time to reply. Tap or timeout: only one counts.
 
 **5 s** · Said "let me check" but never asked? We ask for it.
 
-Paused calls end with a call-back offer after 2 min.
+Paused calls offer a call-back after 2 minutes.
 
-> **Notes:** Backup, Coco answers. Say the short answer; go to "if they push" only when asked.
+> **Notes:** Backup slide, only if a judge asks about the pause.
 >
-> **What happens when it's unsure?** It calls a tool, ask_user. Our server saves the question, starts your 45-second clock and queues the hold lines in one database transaction, then answers in under half a second. *If they push:* no network calls inside that transaction, so a crash can't leave half a ping (backend/app/calls/ask.py).
+> What happens when it's unsure? It calls our ask_user tool. In one step, our server saves the question, starts your 45-second clock and lines up the "thanks for holding" lines, then answers in under half a second. If they push: nothing slow happens inside that step, and it all saves or none of it does, so a crash can't leave half a question.
 >
-> **You tap just as time runs out?** Only one counts. *If they push:* the reply and the timeout sweeper both lock the ping's row and check the clock after the lock; the loser gets "too late" (reply.py, sweeper.py).
+> What if I tap just as time runs out? Only one counts. Your tap and the timeout both lock the same record and check the clock; whichever gets there first wins, and the other is told "too late". The agent never hears two answers.
 >
-> **It says "let me check" but never asks?** It happened on a real call. After 5 s of silence the server asks you itself, quoting the business (stall.py).
+> What if it says "let me check" and never asks? That happened on a real call. Now, after 5 seconds of silence, the server asks you itself and quotes what the business said.
 >
-> **The business changes the offer mid-wait?** The new question replaces the old one. You only see one.
+> What if the business changes its offer while I decide? The new question replaces the old one. You only ever see one.
 >
-> **You never answer?** It may only take a fallback you listed, and code checks it names which one. Otherwise it ends politely and marks the call Needs follow-up.
+> What if I never answer? It may only take a fallback you already listed, and code checks which one. Otherwise it ends politely and marks the call for follow-up.
 >
-> **Will a receptionist hold 45 s?** Honestly, our biggest untested risk. Hold line every 15 s, silence timeout raised to 60 s, 2-minute cap.
+> Will a receptionist really hold that long? Honestly, that's our biggest untested risk. That's why it says "thanks for holding" every 15 seconds and offers a call-back after 2 minutes.
 >
-> **How does the ping reach me?** A live card in the open tab through Supabase Realtime. Background push is designed and queued, not shipped yet.
+> How does the ping reach me? A live card in the open tab, in about a second. Notifications for a background tab are designed but not shipped yet.
 >
-> **Could the business trick it into sharing private details?** "Ask me first" values are never in the AI's prompt. The server asks you with fixed Share / Don't share buttons.
+> Could the business trick it into sharing private details? Anything you marked "ask me first" is never given to the AI. The server asks you with fixed Share and Don't share buttons.
+>
+> Sources: backend/app/calls/ask.py, reply.py, sweeper.py, stall.py, docs/tech-doc-during-call.md.
 
 ---
 
-<!-- slide 9 · layout: 16-timeline · header: Q&A · HOW WE TEST IT -->
+<!-- slide 9 · layout: 16-timeline · header: HOW WE TEST IT -->
 # We test the real agent, without a phone.
 
-1 **Real brief and prompt** · Built by the same code the live call uses.
-2 **Scripted business** · 71 cases, each played 3 times on the live model.
-3 **Code checks** · Right tool, right facts, no rule broken?
-4 **Claude judges** · Reads every run against the written expected behaviour.
-5 **Fix, then re-run** · Each fix gets a note. Scores go on a public page.
+1 **Real brief and prompt** · Built by the code a real call uses.
+2 **A scripted business** · 71 situations, each played 3 times.
+3 **Code checks the facts** · Right action, right date, no rule broken?
+4 **Claude reads the rest** · Each run graded against what we expected.
+5 **Fix, then test again** · Every fix written down. Scores on a public page.
 
-> **Notes:** Backup, Coco answers.
+> **Notes:** Backup slide, only if a judge asks how we test.
 >
-> **How do you test an AI on the phone?** No phone. We send the model the exact prompt, tools and opening line a real call gets, play a scripted business, and record what it says and which tool it calls. *If they push:* backend/evals/incall; 71 cases in cases.json, temperature 0.2, same as live.
+> How do you test an AI on the phone? Without a phone. We give the AI exactly what a real call gets, its instructions, its tools and its opening line, then play a scripted business and record what it says and does.
 >
-> **Why 3 runs?** The same input can give different answers. 3 runs catch a slip that happens 1 time in 3, not 1 in 50.
+> Why three times each? The same situation can get a different answer. Three runs catch a slip that happens one time in three. They won't catch one in fifty.
 >
-> **Who grades it?** Code checks what code can: tool calls, dates, money. Claude grades what needs reading, from a written rubric (JUDGE.md), and Lotto spot-checks.
+> Who grades it? Plain code checks what code can: which action it took, the dates, the money. Claude grades what needs reading, from a written rubric, and Lotto spot-checks it.
 >
-> **Isn't an AI grading an AI circular?** The must-pass safety rules are mostly code checks. The judge only reads, against expected behaviour we wrote down first.
+> Isn't an AI grading an AI circular? The must-pass safety rules are mostly code checks. The grader only compares each run with behaviour we wrote down before the test.
 >
-> **Is 100% the whole test set?** Be precise: the last full run of every case was Nov 18, 96.6% must-pass. The 100% is the targeted re-runs on Nov 30 after the last fixes. 24 runs are on the history page.
+> Is the 100% on the trust slide every test? Be precise. The last run of all 71 situations was Nov 18, at 96.6%. The 100% is the re-runs on Nov 30, after the last fixes.
 >
-> **What's still failing?** It sometimes calls a deposit a forbidden fee, and it takes about 3 s to answer after your tap, against a 2 s target.
+> What still fails? It sometimes calls a deposit a forbidden fee, and it takes about three seconds to answer after your tap, where we want two.
+>
+> Sources: backend/evals/incall (cases.json, JUDGE.md, notes/), the eval history page at cocoleunghokei.github.io/nu-outbound-call-agent.
 
 ---
 
-<!-- slide 10 · layout: 19-claim-with-list · header: Q&A · TRADE-OFFS -->
+<!-- slide 10 · layout: 19-claim-with-list · header: TRADE-OFFS -->
 # What we chose, and what it costs.
 
 Let the AI talk. Let code check the facts.
 
-**Speed over a smarter model.** A fast, non-reasoning model answers in about 2.6 s.
+**Speed over a smarter model.** A fast model replies in about 2.6 seconds.
 
-**Code checks your rules.** Dates, times and money are compared in Python.
+**Code checks your rules.** Plain code, not the AI, compares dates, times and money.
 
-**Ask more, guess less.** A needless ping costs a tap. A wrong booking costs a call back.
+**Ask more, guess less.** An extra ping costs a tap. A wrong booking costs a call back.
 
-> **Notes:** Backup, Coco answers.
+> **Notes:** Backup slide, only if a judge asks about our choices.
 >
-> **Why not a smarter model?** On a live call silence is the enemy. With thinking mode on, it paused 3 to 5 seconds before replying; with it off, about 1 second. *If they push:* DeepSeek deepseek-flash through Vapi, temperature 0.2 (backend/app/calls/assistant.py). Decision turns P50 2.6 s, P95 2.8 s in the Nov 30 eval.
+> Why not a smarter model? On a phone call, silence is the enemy. With the model's thinking mode on, it paused three to five seconds before answering; with it off, about one. So we chose fast, and made up for it with checks.
 >
-> **Why not let the AI judge offers?** It got them wrong: 3pm counted as "before 3pm", noon as "morning", 83 dates in the wrong year. Now it writes the offer down as data and Python compares it with your rules before it may say yes (scoring.py, gates.py).
+> Why not let the AI judge the offers? Because it got them wrong. It counted 3pm as "before 3pm", noon as "morning", and dated 83 offers in the wrong year. Now it writes the offer down, and plain code compares it with your rules before it may say yes.
 >
-> **Doesn't that make it rigid?** If you tell it mid-call "4pm is fine too", that instruction counts. Never for money.
+> Doesn't that make it rigid? If you tell it mid-call "4pm is fine too", that counts. Never for money.
 >
-> **Won't it ping too much?** Code refuses a ping when the offer already fits your rules, so you're only asked when it matters.
+> Won't it ping me too often? Code blocks a ping when the offer already fits your rules, so you're only asked when it matters.
 >
-> **What would you change with more time?** A real receptionist hold test, background push, and a full eval run on every change.
+> What would you do with more time? Test the hold with real receptionists, ship background notifications, and run every test on every change.
+>
+> Sources: backend/app/calls/assistant.py (model settings), scoring.py and gates.py (the checks), eval run notes from Nov 30 (2.6 s reply time).

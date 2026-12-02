@@ -1,25 +1,27 @@
 <section id="qa-tradeoffs" data-transition="fade">
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="qtblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#D9D2C7"/><g filter="url(#qtblur)"><circle cx="40" cy="1080" r="420" fill="#E3A587" opacity="0.8"/><circle cx="1900" cy="60" r="360" fill="#B8C7D6" opacity="0.7"/></g></svg>
 <p class="hdr-l">Voca</p>
-<p class="hdr-r">Q&amp;A · Trade-offs</p>
+<p class="hdr-r">Trade-offs</p>
 <h2 class="title">What we chose, and what it costs.</h2>
 <div class="split">
 <p class="claim">Let the AI talk. Let code check the facts.</p>
 <div class="points">
-<div class="point"><h3 class="point-title">Speed over a smarter model.</h3><p class="point-text">A fast, non-reasoning model answers in about 2.6 s.</p></div>
-<div class="point"><h3 class="point-title">Code checks your rules.</h3><p class="point-text">Dates, times and money are compared in Python.</p></div>
-<div class="point"><h3 class="point-title">Ask more, guess less.</h3><p class="point-text">A needless ping costs a tap. A wrong booking costs a call back.</p></div>
+<div class="point"><h3 class="point-title">Speed over a smarter model.</h3><p class="point-text">A fast model replies in about 2.6 seconds.</p></div>
+<div class="point"><h3 class="point-title">Code checks your rules.</h3><p class="point-text">Plain code, not the AI, compares dates, times and money.</p></div>
+<div class="point"><h3 class="point-title">Ask more, guess less.</h3><p class="point-text">An extra ping costs a tap. A wrong booking costs a call back.</p></div>
 </div>
 </div>
-<aside>Backup, Coco answers.
+<aside>Backup slide, only if a judge asks about our choices.
 
-Why not a smarter model? On a live call silence is the enemy. With thinking mode on, it paused 3 to 5 seconds before replying; with it off, about 1 second. If they push: DeepSeek deepseek-flash through Vapi, temperature 0.2 (backend/app/calls/assistant.py). Decision turns P50 2.6 s, P95 2.8 s in the Nov 30 eval.
+Why not a smarter model? On a phone call, silence is the enemy. With the model’s thinking mode on, it paused three to five seconds before answering; with it off, about one. So we chose fast, and made up for it with checks.
 
-Why not let the AI judge offers? It got them wrong: 3pm counted as “before 3pm”, noon as “morning”, 83 dates in the wrong year. Now it writes the offer down as data and Python compares it with your rules before it may say yes (scoring.py, gates.py).
+Why not let the AI judge the offers? Because it got them wrong. It counted 3pm as “before 3pm”, noon as “morning”, and dated 83 offers in the wrong year. Now it writes the offer down, and plain code compares it with your rules before it may say yes.
 
-Doesn’t that make it rigid? If you tell it mid-call “4pm is fine too”, that instruction counts. Never for money.
+Doesn’t that make it rigid? If you tell it mid-call “4pm is fine too”, that counts. Never for money.
 
-Won’t it ping too much? Code refuses a ping when the offer already fits your rules, so you’re only asked when it matters.
+Won’t it ping me too often? Code blocks a ping when the offer already fits your rules, so you’re only asked when it matters.
 
-What would you change with more time? A real receptionist hold test, background push, and a full eval run on every change.</aside>
+What would you do with more time? Test the hold with real receptionists, ship background notifications, and run every test on every change.
+
+Sources: backend/app/calls/assistant.py (model settings), scoring.py and gates.py (the checks), eval run notes from Nov 30 (2.6 s reply time).</aside>
 </section>
