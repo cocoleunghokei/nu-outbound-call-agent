@@ -36,9 +36,16 @@ def test_field_approval_question_never_contains_a_value() -> None:
     assert reason == "You set date of birth to Ask me first."
 
 
+def test_an_answer_says_the_wait_is_over() -> None:
+    text = messages.answer_message("Alex", "Extra $3. Take it?", "whats the total price")
+    assert text.endswith("(You are no longer waiting: act on this now.)")
+
+
 def test_answer_quotes_the_question_it_answers() -> None:
     text = messages.answer_message("Alex", "They offered Thu 4pm", "Ask for Fri")
-    assert text == 'Alex\'s answer to "They offered Thu 4pm": Ask for Fri'
+    assert (
+        text == 'Alex\'s answer to "They offered Thu 4pm": Ask for Fri' + messages.ANSWER_ENDS_WAIT
+    )
 
 
 def test_declined_field_message_has_no_value() -> None:

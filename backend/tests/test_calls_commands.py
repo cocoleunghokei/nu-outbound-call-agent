@@ -8,6 +8,7 @@ import httpx
 import psycopg
 import pytest
 
+from app.calls.messages import ANSWER_ENDS_WAIT
 from app.calls.outbox import send_due_controls
 from app.calls.sweeper import end_overdue_pauses, expire_due_pings
 from app.voice.fake import FakeVoicePlatform
@@ -223,7 +224,10 @@ def test_a_reply_while_paused_waits_for_resume(supabase_env: SupabaseEnv) -> Non
         sent = sent_to(voice, call)
         assert sent[1] == {"type": "control", "control": "unmute-assistant"}
         assert sent[2]["type"] == "add-message"
-        assert sent[2]["message"]["content"] == 'Alex\'s answer to "Thu 4pm?": Ask for Fri'
+        assert (
+            sent[2]["message"]["content"]
+            == 'Alex\'s answer to "Thu 4pm?": Ask for Fri' + ANSWER_ENDS_WAIT
+        )
         assert len(sent) == 3
 
     asyncio.run(scenario())

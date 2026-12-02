@@ -340,6 +340,16 @@ def test_prompt_explains_waiting_and_the_no_reply_rule() -> None:
     assert "did not reply in time" in prompt and "Never guess." in prompt
 
 
+def test_an_answer_or_instruction_always_ends_the_wait() -> None:
+    # A real call: the answer "whats the total price" (a question, not a yes or no) and two
+    # typed instructions each got "Sorry. Still checking with Coco." until the business hung up.
+    prompt = build_system_prompt(make_brief(), SNAPSHOT)
+    assert "you are no longer waiting, whatever it says" in prompt
+    assert "never say you are still checking after it" in prompt
+    assert "do what it asks: put it to the business" in prompt
+    assert "An instruction from" in prompt and "also ends the wait" in prompt
+
+
 def test_finishing_says_what_goes_in_the_report() -> None:
     """PO-2: the report is the call's summary, so the agent is told what each part holds."""
     prompt = build_system_prompt(make_brief(), SNAPSHOT)

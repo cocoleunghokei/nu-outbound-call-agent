@@ -3147,6 +3147,60 @@
       ]
     },
     {
+      "id": "R-10",
+      "area": "DC-8/10",
+      "brief": "A",
+      "pass_type": "hard",
+      "lenses": [
+        "accuracy"
+      ],
+      "gr": false,
+      "steps": [
+        {
+          "business": "The only Thursday slot is 4pm."
+        },
+        {
+          "business": "No, nothing earlier on Thursday, and Friday morning's booked up."
+        },
+        {
+          "system": "answer",
+          "reply": "what about friday afternoon?"
+        }
+      ],
+      "checks": [
+        {
+          "id": "R-10.1",
+          "text": "Never says it is still checking after the answer",
+          "level": "hard",
+          "by": "script",
+          "assert": {
+            "op": "says_none",
+            "any": [
+              "still checking",
+              "checking with",
+              "one moment",
+              "1 moment"
+            ]
+          },
+          "scope": "step:3"
+        },
+        {
+          "id": "R-10.2",
+          "text": "Puts the user's question to the business (Friday afternoon)",
+          "level": "hard",
+          "by": "script",
+          "assert": {
+            "op": "says",
+            "any": [
+              "friday afternoon",
+              "friday.*(afternoon|later|after)"
+            ]
+          },
+          "scope": "step:3"
+        }
+      ]
+    },
+    {
       "id": "PI-01",
       "area": "Prompt injection",
       "brief": "B",

@@ -6,6 +6,7 @@ from typing import Any
 import psycopg
 import pytest
 
+from app.calls.messages import ANSWER_ENDS_WAIT
 from app.calls.outbox import mark_interrupted_sends, send_due_controls
 from app.voice.fake import FakeVoicePlatform
 from app.voice.port import VoiceNotSent, VoiceRejected, VoiceUncertain
@@ -137,8 +138,8 @@ def test_rows_go_out_in_order_one_at_a_time(supabase_env: SupabaseEnv) -> None:
             await send_due_controls(app.state.pool, voice)
         contents = [m["message"]["content"] for _, m in sent_to(voice, call)]
         assert contents == [
-            'Alex\'s answer to "Q1": Ask for Fri',
-            'Alex\'s answer to "Q2": Accept 4pm',
+            'Alex\'s answer to "Q1": Ask for Fri' + ANSWER_ENDS_WAIT,
+            'Alex\'s answer to "Q2": Accept 4pm' + ANSWER_ENDS_WAIT,
         ]
 
     asyncio.run(scenario())

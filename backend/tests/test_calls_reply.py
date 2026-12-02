@@ -6,6 +6,7 @@ import uuid
 
 import pytest
 
+from app.calls.messages import ANSWER_ENDS_WAIT
 from app.calls.sweeper import expire_due_pings
 from tests.calls_helpers import (
     FAKE_DOB,
@@ -62,7 +63,8 @@ def test_choice_reply_answers_and_queues_it_for_the_agent(supabase_env: Supabase
             "type": "add-message",
             "message": {
                 "role": "system",
-                "content": 'Alex\'s answer to "They offered Thu 4pm": Ask for Fri',
+                "content": 'Alex\'s answer to "They offered Thu 4pm": Ask for Fri'
+                + ANSWER_ENDS_WAIT,
             },
             "triggerResponseEnabled": True,
         }
@@ -87,7 +89,7 @@ def test_free_text_is_cleaned_before_it_reaches_the_agent(supabase_env: Supabase
         assert response.json()["reply_text"] == "ask for Saturday"
         [reply] = [o for o in await outbox_rows(db, call) if o["kind"] == "reply"]
         content = reply["payload"]["message"]["message"]["content"]
-        assert content == 'Alex\'s answer to "Thu 4pm?": ask for Saturday'
+        assert content == 'Alex\'s answer to "Thu 4pm?": ask for Saturday' + ANSWER_ENDS_WAIT
 
     asyncio.run(scenario())
 
