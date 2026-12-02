@@ -78,8 +78,8 @@ const notes = document.getElementById('notes');
 const navList = document.getElementById('nav-list');
 const NAV_W = 260;
 const navItems = slides.map((el, k) => {
-  const head = el.querySelector('.title, .cover-name, h1, h2');
-  const label = (head ? head.textContent : el.id).trim().replace(/\\s+/g, ' ');
+  const head = el.querySelector('.hdr-r, .title, .cover-name, h1, h2');
+  const label = (el.dataset.nav || (head ? head.textContent : el.id)).trim().replace(/\\s+/g, ' ');
   const li = document.createElement('li');
   if (k > 0 && el.dataset.groupStart !== undefined) li.className = 'group';
   const b = document.createElement('button');
@@ -162,15 +162,24 @@ VIEWER_IDS = frozenset(
 )
 
 
-def _mark_group_start(section_html: str) -> str:
-    """Tag a slide's opening <section> as the first of a deck.json section (a list divider)."""
-    return section_html.replace("<section ", "<section data-group-start ", 1)
+def _tag_section(section_html: str, *, group_start: bool, nav_label: str | None) -> str:
+    """Add viewer attributes to a slide's opening <section>.
+
+    ``data-group-start`` marks the first slide of a deck.json section (a divider in the slide
+    list); ``data-nav`` is its short name in that list (deck.json ``navLabels``).
+    """
+    attrs = ""
+    if group_start:
+        attrs += "data-group-start "
+    if nav_label:
+        attrs += f'data-nav="{html.escape(nav_label)}" '
+    return section_html.replace("<section ", f"<section {attrs}", 1)
 
 
 def build() -> str:
     """Return the standalone deck page; refuse slide ids that clash with the viewer's own."""
     deck = json.loads((HERE / "deck.json").read_text(encoding="utf-8"))
-    clashes = sorted(VIEWER_IDS.intersection(deck["order"]))
+    clashes = sorted(sid for sid in deck["order"] if sid in VIEWER_IDS or sid.startswith("nav"))
     if clashes:
         raise SystemExit(f"slide ids clash with the viewer's element ids: {', '.join(clashes)}")
     css = (HERE / "deck.css").read_text(encoding="utf-8")
@@ -179,10 +188,18 @@ def build() -> str:
         for face in deck.get("faces", {}).values()
     )
     starts = {sec["start"] for sec in deck.get("sections", {}).values()}
+    labels = deck.get("navLabels", {})
+    unlabelled = [sid for sid in deck["order"] if not labels.get(sid)]
+    if unlabelled:
+        raise SystemExit(
+            "add a short slide-list label to navLabels in deck.json for: " + ", ".join(unlabelled)
+        )
     sections = "\n".join(
-        _mark_group_start((HERE / "slides" / f"{sid}.html").read_text(encoding="utf-8"))
-        if sid in starts
-        else (HERE / "slides" / f"{sid}.html").read_text(encoding="utf-8")
+        _tag_section(
+            (HERE / "slides" / f"{sid}.html").read_text(encoding="utf-8"),
+            group_start=sid in starts,
+            nav_label=labels.get(sid),
+        )
         for sid in deck["order"]
     )
     title = html.escape(deck.get("title", "Deck"))
