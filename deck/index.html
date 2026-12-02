@@ -168,7 +168,7 @@ body.nav-open #notes { left: 260px; }
 </head>
 <body>
 <div id="stage">
-<section data-group-start id="cover" class="cover" data-transition="fade">
+<section data-group-start data-nav="Opening" id="cover" class="cover" data-transition="fade">
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="cvblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="170"/></filter></defs><rect width="1920" height="1080" fill="#D9D2C7"/><g filter="url(#cvblur)"><circle cx="180" cy="80" r="560" fill="#A9BED3"/><circle cx="1560" cy="380" r="520" fill="#D9673F"/><circle cx="1180" cy="1040" r="380" fill="#E9B79E"/></g></svg>
 <div class="cover-row">
 <h1 class="cover-name">Voca</h1>
@@ -181,7 +181,7 @@ body.nav-open #notes { left: 260px; }
 <aside>Hi, we’re Voca. Quick show of hands: who has a call they’ve been putting off because they’re in class or at work all day? Booking a doctor, moving a reservation. That’s what we built for. Five slides, then we’ll take a real call live.</aside>
 </section>
 
-<section data-group-start id="problem" data-transition="fade">
+<section data-group-start data-nav="The problem" id="problem" data-transition="fade">
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="pbblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#D9D2C7"/><g filter="url(#pbblur)"><circle cx="40" cy="1080" r="420" fill="#E3A587" opacity="0.8"/><circle cx="1900" cy="60" r="360" fill="#B8C7D6" opacity="0.7"/></g></svg>
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">The problem</p>
@@ -197,7 +197,7 @@ body.nav-open #notes { left: 260px; }
 <aside>Booking, cancelling, rescheduling: lots of businesses still only do it by phone, and only during the hours you’re busy. AI callers exist, but when they hit something they don’t know, like a time you didn’t mention, they either hang up (Wajo) or make you take over the call yourself (Gemini). Neither works when you’re sitting in a lecture. You can glance at your laptop, but you can’t talk.</aside>
 </section>
 
-<section id="compete" data-transition="fade">
+<section data-nav="Competitors" id="compete" data-transition="fade">
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="cpblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="190"/></filter></defs><rect width="1920" height="1080" fill="#D9D2C7"/><g filter="url(#cpblur)"><circle cx="1860" cy="1040" r="440" fill="#E3A587" opacity="0.75"/><circle cx="60" cy="80" r="380" fill="#B8C7D6" opacity="0.7"/></g></svg>
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">Competitors</p>
@@ -214,7 +214,7 @@ body.nav-open #notes { left: 260px; }
 <aside>Other AI callers exist, and they all hit the same wall: the moment they’re missing something. Wajo hangs up. Gemini hands the call back to you, live, out loud. Meta Muse hasn’t published how it handles it. Instinct just pushes through without asking, which is how you end up booked at the wrong time. Voca is the only one that pauses, asks you with one tap, and keeps the business on the line. We also don’t lock you into a device, and you choose per field what it may share.</aside>
 </section>
 
-<section id="how" data-transition="fade">
+<section data-nav="How it works" id="how" data-transition="fade">
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="hwblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#DCD5CB"/><g filter="url(#hwblur)"><circle cx="120" cy="40" r="380" fill="#E3A587" opacity="0.75"/><circle cx="1500" cy="980" r="440" fill="#B8C7D6" opacity="0.7"/></g></svg>
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">How it works</p>
@@ -235,7 +235,7 @@ body.nav-open #notes { left: 260px; }
 <aside>Here’s the loop. You tell it the goal once, and it already knows your profile. It calls, and it’s upfront that it’s an AI and the call is transcribed. When the receptionist offers something that breaks your rules, it doesn’t guess and it doesn’t hang up. It says “one moment” and pings your laptop with the reason, not a score. You tap one button from your lecture and the call keeps going. If you don’t answer in time, it only acts on a fallback you already approved; otherwise it ends politely and flags the call for follow-up.</aside>
 </section>
 
-<section data-group-start id="pipeline" data-transition="fade">
+<section data-group-start data-nav="Tech pipeline" id="pipeline" data-transition="fade">
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="plblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="190"/></filter></defs><rect width="1920" height="1080" fill="#DCD5CB"/><g filter="url(#plblur)"><circle cx="1800" cy="60" r="420" fill="#B8C7D6" opacity="0.8"/><circle cx="160" cy="1060" r="400" fill="#E3A587" opacity="0.7"/></g></svg>
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">Under the hood</p>
@@ -264,7 +264,7 @@ body.nav-open #notes { left: 260px; }
 <aside>Under the hood, one call touches five services. The web app sends the brief to our FastAPI backend, which keeps everything in Supabase. The backend starts the call on Vapi, which handles speech, the language model and the voice, and Vapi dials out through Twilio. The interesting part is the pause. When the agent is unsure it calls a tool, ask_user. Our backend locks the call, saves the ping and answers in under half a second, so the agent can keep the receptionist company: “Thanks for holding.” The ping reaches you through Supabase Realtime and Web Push. Your tap goes back to the agent as a message. If 45 seconds pass, it uses a fallback you approved or ends politely. Exactly one of those wins.</aside>
 </section>
 
-<section id="trust" data-transition="fade">
+<section data-nav="Testing &amp; trust" id="trust" data-transition="fade">
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="trblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="190"/></filter></defs><rect width="1920" height="1080" fill="#D9D2C7"/><g filter="url(#trblur)"><circle cx="220" cy="760" r="460" fill="#E3A587" opacity="0.7"/><circle cx="1860" cy="80" r="380" fill="#B8C7D6" opacity="0.7"/></g></svg>
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">Can you trust it?</p>
@@ -297,7 +297,7 @@ The pattern behind all four: the AI is great at conversation and bad at being ex
 It’s not perfect yet. It sometimes treats a deposit as a forbidden fee, and it takes about three seconds to answer where we want two. We know because we keep testing.</aside>
 </section>
 
-<section data-group-start id="next" class="next">
+<section data-group-start data-nav="What’s next" id="next" class="next">
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="nxblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="190"/></filter></defs><rect width="1920" height="1080" fill="#D9D2C7"/><g filter="url(#nxblur)"><circle cx="120" cy="120" r="480" fill="#D9673F" opacity="0.75"/><circle cx="1500" cy="700" r="560" fill="#A9BED3" opacity="0.85"/></g></svg>
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">What’s next</p>
@@ -311,7 +311,7 @@ It’s not perfect yet. It sometimes treats a deposit as a forbidden fee, and it
 <aside>That was one call. Next, three things. Calendar: it reads your schedule, so it can say “you have class then” before accepting. Voice takeover: for the moments you want to step in yourself. And caller ID from your own number, so businesses recognise you. Thanks. We’re Voca, and we’d love your questions.</aside>
 </section>
 
-<section data-group-start id="qa-pause" data-transition="fade">
+<section data-group-start data-nav="Q&amp;A: The pause" id="qa-pause" data-transition="fade">
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="qpblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#D9D2C7"/><g filter="url(#qpblur)"><circle cx="1880" cy="1040" r="420" fill="#E3A587" opacity="0.75"/><circle cx="80" cy="60" r="360" fill="#B8C7D6" opacity="0.7"/></g></svg>
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">Behind the pause</p>
@@ -344,7 +344,7 @@ Could the business trick it into sharing private details? Anything you marked �
 Sources: backend/app/calls/ask.py, reply.py, sweeper.py, stall.py, docs/tech-doc-during-call.md.</aside>
 </section>
 
-<section id="qa-evals" data-transition="fade">
+<section data-nav="Q&amp;A: How we test" id="qa-evals" data-transition="fade">
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="qeblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#DCD5CB"/><g filter="url(#qeblur)"><circle cx="120" cy="40" r="380" fill="#E3A587" opacity="0.75"/><circle cx="1500" cy="980" r="440" fill="#B8C7D6" opacity="0.7"/></g></svg>
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">How we test it</p>
@@ -379,7 +379,7 @@ What still fails? It sometimes calls a deposit a forbidden fee, and it takes abo
 Sources: backend/evals/incall (cases.json, JUDGE.md, notes/), the eval history page at cocoleunghokei.github.io/nu-outbound-call-agent.</aside>
 </section>
 
-<section id="qa-tradeoffs" data-transition="fade">
+<section data-nav="Q&amp;A: Trade-offs" id="qa-tradeoffs" data-transition="fade">
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="qtblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#D9D2C7"/><g filter="url(#qtblur)"><circle cx="40" cy="1080" r="420" fill="#E3A587" opacity="0.8"/><circle cx="1900" cy="60" r="360" fill="#B8C7D6" opacity="0.7"/></g></svg>
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">Trade-offs</p>
@@ -427,8 +427,8 @@ const notes = document.getElementById('notes');
 const navList = document.getElementById('nav-list');
 const NAV_W = 260;
 const navItems = slides.map((el, k) => {
-  const head = el.querySelector('.title, .cover-name, h1, h2');
-  const label = (head ? head.textContent : el.id).trim().replace(/\s+/g, ' ');
+  const head = el.querySelector('.hdr-r, .title, .cover-name, h1, h2');
+  const label = (el.dataset.nav || (head ? head.textContent : el.id)).trim().replace(/\s+/g, ' ');
   const li = document.createElement('li');
   if (k > 0 && el.dataset.groupStart !== undefined) li.className = 'group';
   const b = document.createElement('button');
