@@ -7,6 +7,7 @@ import pytest
 
 from app.contracts.generated import OutcomeDetails, ReportOutcomeArgs
 from app.postcall.decide import (
+    PLAIN_AGREEMENT,
     Turn,
     affirmed_proposals,
     call_days_for,
@@ -697,6 +698,76 @@ def test_the_cake_recap_for_tomorrow_answered_with_sounds_good_is_booked() -> No
         ).outcome
         == "needs_follow_up"
     )
+
+
+def test_the_restaurant_recap_answered_with_all_set_is_booked() -> None:
+    # The reported call: "Is that all set?" "Yes. All set." then goodbyes.
+    turns: list[Turn] = [
+        ("business", "Hi. We don't have 7 PM. Does 8 work for you?"),
+        ("agent", "8 PM works. Thank you."),
+        (
+            "agent",
+            "Great. So that's a table for 2 on December 4th at 8 PM, indoor, wheelchair "
+            "accessible. Is that all set?",
+        ),
+        ("business", "Yes. All set."),
+        ("agent", "Thank you very much. See you on December 4th at 8 PM. Goodbye."),
+        ("business", "Bye bye."),
+    ]
+    table = report(outcome="booked", details={"date": "2026-12-04", "time": "20:00"})
+    decision = decide_outcome(
+        table,
+        "assistant-ended-call",
+        business_of(turns),
+        call_days=[date(2026, 12, 2)],
+        turns=turns,
+    )
+    assert decision.outcome == "booked"
+
+
+def test_a_recap_split_over_two_lines_answered_yes_is_booked() -> None:
+    # The reported bakery call: speech-to-text stored the recap and "Is that right?" as two
+    # agent lines, so the line right before "Yes." named no date or time.
+    turns: list[Turn] = [
+        ("agent", "It's under Alex."),
+        ("business", "Okay. I'll see you tomorrow then."),
+        (
+            "agent",
+            "Just to confirm, that's an Earl Grey cake with a topper, nut free, delivered "
+            "tomorrow, December third at 1 PM with an ice pack.",
+        ),
+        ("agent", "Is that right?"),
+        ("business", "Yes."),
+        ("agent", "Thank you so much. See you tomorrow. Goodbye."),
+        ("business", "Goodbye."),
+    ]
+    cake = report(outcome="booked", details={"date": "2026-12-03", "time": "13:00"})
+    decision = decide_outcome(
+        cake, "assistant-ended-call", business_of(turns), call_days=[date(2026, 12, 2)], turns=turns
+    )
+    assert decision.outcome == "booked"
+    # A yes to an agent turn the business didn't answer right after still doesn't count.
+    gap: list[Turn] = [*turns[:4], ("business", "Hmm."), ("business", "Yes.")]
+    assert (
+        decide_outcome(
+            cake, "assistant-ended-call", business_of(gap), call_days=[date(2026, 12, 2)], turns=gap
+        ).outcome
+        == "needs_follow_up"
+    )
+
+
+def test_more_plain_yes_phrasings_count_and_hedges_do_not() -> None:
+    for answer in (
+        "Yes. All set.",
+        "You're all set.",
+        "Yep, that's it. Bye.",
+        "Of course. Have a good day.",
+        "Got it, thanks.",
+        "Yes, please.",
+    ):
+        assert PLAIN_AGREEMENT.match(answer), answer
+    for answer in ("All set, but only until 9.", "Please hold.", "Bye.", "Done? Not yet."):
+        assert not PLAIN_AGREEMENT.match(answer), answer
 
 
 def test_a_yes_before_a_later_refusal_does_not_count() -> None:
