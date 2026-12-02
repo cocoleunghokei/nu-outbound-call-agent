@@ -446,6 +446,8 @@ def test_config_points_vapi_at_our_webhook_with_the_secret() -> None:
     }
     assert set(built["serverMessages"]) >= {"status-update", "speech-update", "tool-calls"}
     assert built["maxDurationSeconds"] == 900
+    # Set explicitly so a business waiting on the user is not cut off by Vapi's default.
+    assert built["silenceTimeoutSeconds"] == 60
     assert {k: built["model"][k] for k in ("provider", "model")} == {
         "provider": "deep-seek",
         # DeepSeek retired ``deepseek-chat`` on 2026-07-24; Vapi refuses an assistant that

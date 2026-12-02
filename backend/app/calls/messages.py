@@ -113,9 +113,43 @@ def filler_line(calling_name: str) -> str:
     return f"Thanks for holding, I'm still checking with {calling_name}."
 
 
-def instruction_message(calling_name: str, text: str) -> str:
-    """The user's typed instruction (DC-10). The agent prompt looks for this exact prefix."""
+def instruction_message(calling_name: str, text: str, *, line_is_quiet: bool = False) -> str:
+    """The user's typed instruction (DC-10). The agent prompt looks for this exact prefix.
+
+    ``line_is_quiet``: nobody has spoken for a while and no question is open, so the agent is
+    stuck waiting: it should use the instruction now instead of at a turn that never comes.
+    """
+    if line_is_quiet:
+        return f"{calling_name}'s instruction: {text}. The line is quiet: use it now."
     return f"{calling_name}'s instruction: {text}. Work it in at the next natural turn."
+
+
+# Longest business line quoted in a stall question; the rest is cut at a word.
+STALL_QUOTE_LENGTH = 140
+
+
+def stall_question(business_line: str | None) -> str:
+    """The question the stall safety net shows the user: what the business last asked."""
+    line = sanitize_reply_text(business_line or "")
+    if not line:
+        return "Your agent is waiting for you. What should it tell them?"
+    if len(line) > STALL_QUOTE_LENGTH:
+        line = line[:STALL_QUOTE_LENGTH].rsplit(" ", 1)[0] + "…"
+    return f'They asked: "{line}" What should your agent tell them?'
+
+
+def stall_reason(calling_name: str) -> str:
+    """The card's reason for a stall ping."""
+    return f"Your agent said it would check with {calling_name}, so this was asked for it."
+
+
+def stall_message(calling_name: str, question: str) -> str:
+    """Told to the in-call model when the safety net opens a question it forgot to ask."""
+    return (
+        f"You said you would check with {calling_name}, so the system asked them for you: "
+        f'"{question}". Their answer will arrive as a system message that quotes it. If the '
+        f"business speaks meanwhile, say you are still checking. Do not guess."
+    )
 
 
 def add_message(content: str) -> dict[str, Any]:

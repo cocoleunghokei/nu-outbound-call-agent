@@ -62,6 +62,11 @@ TERMINAL_STATUSES = frozenset({"ended", "failed"})
 PAUSABLE_STATUSES = frozenset({"talking", "waiting_on_you", "in_phone_menu"})
 # An instruction can be sent whenever the line is up, including while paused.
 INSTRUCTABLE_STATUSES = PAUSABLE_STATUSES | {"on_hold"}
+# An instruction makes the agent respond now only in these, and only after this much silence.
+# Waiting on you has an open question (its answer will wake the agent); On hold is the user's
+# own Pause.
+WAKEABLE_STATUSES = frozenset({"talking", "in_phone_menu"})
+QUIET_AFTER_S = 3.0
 
 
 def _call_state_error(message: str) -> ApiError:
@@ -189,11 +194,13 @@ async def end_by_user(conn: AsyncConnection[Any], call: CallRow) -> None:
 
 
 async def send_instruction(conn: AsyncConnection[Any], call: CallRow, text: str | None) -> None:
-    """Record the user's instruction and queue it for the agent, without making it speak now.
+    """Record the user's instruction and queue it for the agent.
 
     The text is cleaned like a free-text reply (control characters out, spaces collapsed,
-    200 characters). It goes to the model as a system message, never as speech, so it is used
-    at the next natural turn, also after Resume.
+    200 characters). It goes to the model as a system message, never as speech. Normally it
+    is added quietly and used at the next natural turn, also after Resume, so it never makes
+    the agent talk over the business. When the line has gone quiet (``line_is_quiet``), there
+    is no next turn to wait for, so it asks the model to respond now.
     """
     if call.status not in INSTRUCTABLE_STATUSES:
         raise _call_state_error("You can send an instruction once they pick up")
@@ -209,12 +216,29 @@ async def send_instruction(conn: AsyncConnection[Any], call: CallRow, text: str 
         payload={"command": "instruction", "text": cleaned},
         occurred_at=datetime.now(UTC),
     )
-    await queue_control(
-        conn,
-        call.id,
-        CONTROL_INSTRUCTION,
-        {"message": messages.add_message_quietly(messages.instruction_message(name, cleaned))},
-    )
+    quiet = await line_is_quiet(conn, call)
+    content = messages.instruction_message(name, cleaned, line_is_quiet=quiet)
+    message = messages.add_message(content) if quiet else messages.add_message_quietly(content)
+    await queue_control(conn, call.id, CONTROL_INSTRUCTION, {"message": message})
+
+
+async def line_is_quiet(conn: AsyncConnection[Any], call: CallRow) -> bool:
+    """True if the agent is stuck waiting: the call is Talking or In phone menu (no open
+    question, not paused), someone has spoken on it, and nobody for ``QUIET_AFTER_S``.
+
+    Seen on a real call: the agent said it would check with the user but never asked, so it
+    waited in silence, and an instruction added quietly was never used before Vapi hung up.
+    """
+    if call.status not in WAKEABLE_STATUSES:
+        return False
+    row = await (
+        await conn.execute(
+            "select max(received_at) <= now() - make_interval(secs => %s)"
+            " from public.call_events where call_id = %s and type = 'transcript.final'",
+            (QUIET_AFTER_S, call.id),
+        )
+    ).fetchone()
+    return bool(row and row[0])
 
 
 async def apply_command(conn: AsyncConnection[Any], call: CallRow, command: CallCommand) -> None:

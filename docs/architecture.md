@@ -269,7 +269,8 @@ Every mutating request carries an `Idempotency-Key: <uuid>` header and the Supab
 | Filler (DC-7) | `{"type":"say","content":"Thanks for holding, still checking with Alex."}` |
 | User reply or approved field value (DC-6, DC-8) | `{"type":"add-message","message":{"role":"system","content":"Alex's answer to \"<ping question>\": ..."},"triggerResponseEnabled":true}` |
 | Timeout (DC-9) | Same, with "The user did not reply in time. Use a matching fallback or end politely." |
-| Instruction (DC-10) | `add-message` with `triggerResponseEnabled: false`, so it's used at the next natural turn |
+| Instruction (DC-10) | `add-message` with `triggerResponseEnabled: false`, so it's used at the next natural turn. When the line has gone quiet (Talking or In phone menu, no transcript for 3 s), `triggerResponseEnabled: true` instead, because an agent stuck waiting has no next turn |
+| Stall safety net (DC-7) | The agent said it would check ("let me check", "one moment") but never called `ask_user`, and the line has been silent 5 s: the sweeper opens a ping quoting the business's last line, with the usual push and filler lines, and tells the model with a quiet `add-message` (`app/calls/stall.py`) |
 | Pause (DC-11) | `say` hold line, then `{"type":"control","control":"mute-assistant"}`. Vapi's events don't say which utterance a `speech-update` belongs to, so the gate can't tie one to the hold line. It uses a quiet rule instead: the control lane holds back any new filler, and mutes once the assistant has been silent for 700 ms after at least one assistant *stopped* event that came after the `say`. With no such quiet within 4 s it mutes anyway. Probe 6 tests pause during silence, during an agent sentence and during a filler (§7). |
 | End (DC-11) | `{"type":"say","content":"<goodbye>","endCallAfterSpoken":true}`, so Vapi hangs up only after the goodbye has played. `end-call` is the fallback if the call is still up 6 s later. |
 

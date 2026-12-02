@@ -14,6 +14,7 @@ refusal would cost a silent extra model turn on the call (Q4). The schema caps i
 import logging
 from datetime import UTC, datetime
 from typing import Any
+from uuid import UUID
 
 from psycopg import AsyncConnection
 
@@ -22,6 +23,7 @@ from app.calls.gates import load_brief, load_facts, needless_ping_gate
 from app.calls.pings import (
     FILLER_EVERY_S,
     PING_WINDOW_MS,
+    PingRow,
     announce_open_ping,
     close_ping,
     insert_ping,
@@ -124,12 +126,48 @@ async def handle_ask_user(conn: AsyncConnection[Any], ctx: ToolCallContext) -> s
         )
         return messages.superseded_result()
 
-    previous = await open_ping_for_update(conn, ctx.call_id)
+    await open_question(
+        conn,
+        call_id=ctx.call_id,
+        kind=kind,
+        field_key=field_key,
+        question=question,
+        reason=reason,
+        replies=replies,
+        tool_call_id=ctx.tool_call_id,
+        source_ts=source_ts,
+        paused=paused,
+        name=name,
+    )
+    return messages.ask_user_result(name)
+
+
+async def open_question(
+    conn: AsyncConnection[Any],
+    *,
+    call_id: UUID,
+    kind: str,
+    field_key: str | None,
+    question: str,
+    reason: str,
+    replies: list[str],
+    tool_call_id: str,
+    source_ts: datetime,
+    paused: bool,
+    name: str,
+) -> PingRow:
+    """Open a ping for the user, replacing any open one, and keep the business on hold.
+
+    Writes the ping and ``ping.opened``, moves the call to Waiting on you, queues the push and,
+    unless the call is paused, the "still checking" lines every 15 s. Shared by ``ask_user``
+    and the stall safety net (``app/calls/stall.py``). The caller holds the call lock.
+    """
+    previous = await open_ping_for_update(conn, call_id)
     if previous is not None:
         await close_ping(conn, previous, "superseded")
     ping = await insert_ping(
         conn,
-        call_id=ctx.call_id,
+        call_id=call_id,
         kind=kind,
         field_key=field_key,
         question=question,
@@ -137,20 +175,20 @@ async def handle_ask_user(conn: AsyncConnection[Any], ctx: ToolCallContext) -> s
         suggested_replies=replies,
         state="open",
         frozen=paused,
-        tool_call_id=ctx.tool_call_id,
+        tool_call_id=tool_call_id,
         source_ts=source_ts,
     )
     await announce_open_ping(conn, ping)
-    await set_status(conn, ctx.call_id, "waiting_on_you", only_from=ASKABLE_STATUSES)
-    await queue_notify(conn, ctx.call_id, ping.ping_id)
+    await set_status(conn, call_id, "waiting_on_you", only_from=ASKABLE_STATUSES)
+    await queue_notify(conn, call_id, ping.ping_id)
     if not paused:
         # Paused calls get the pause reassurance instead (DC-11, B2).
         for delay_s in range(FILLER_EVERY_S, PING_WINDOW_MS // 1000, FILLER_EVERY_S):
             await queue_control(
                 conn,
-                ctx.call_id,
+                call_id,
                 CONTROL_FILLER,
                 {"ping_id": str(ping.ping_id), "message": messages.say(messages.filler_line(name))},
                 delay_s=delay_s,
             )
-    return messages.ask_user_result(name)
+    return ping
