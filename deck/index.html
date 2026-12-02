@@ -105,6 +105,14 @@ section.dark { background: var(--dusk); color: var(--paper); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 
+/* Q&A backup: stat row */
+.stats { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 64px; margin-top: 160px; }
+.stat { border-top: 2px solid rgba(42, 37, 34, 0.35); padding-top: 36px; }
+.stat-num { font-size: 120px; font-weight: 400; line-height: 1; letter-spacing: -2px; color: var(--ink); }
+.stat-num.key { color: var(--ember-text); }
+.stat-text { font-size: 30px; line-height: 1.35; margin-top: 28px; color: var(--ink-soft); }
+.stats + .source { margin-top: 120px; }
+
 html, body { margin: 0; height: 100%; background: #1c1816; overflow: hidden; }
 #stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
   transform-origin: 0 0; }
@@ -141,7 +149,7 @@ body.notes #notes { display: block; }
 <div class="cover-row">
 <h1 class="cover-name">Voca</h1>
 <div class="cover-credits">
-<p class="cover-promise">It calls for you. It pauses when it’s unsure. It never hangs up.</p>
+<p class="cover-promise">An AI agent that calls for you, and loops you in for decisions.</p>
 <hr class="cover-rule">
 <p class="cover-team">NU Launch Labs · Coco, Harper, Steve, Lotto</p>
 </div>
@@ -279,9 +287,105 @@ It’s not perfect yet. It sometimes treats a deposit as a forbidden fee, and it
 <aside>That was one call. Next, three things. Calendar: it reads your schedule, so it can say “you have class then” before accepting. Voice takeover: for the moments you want to step in yourself. And caller ID from your own number, so businesses recognise you. Thanks. We’re Voca, and we’d love your questions.</aside>
 </section>
 
+<section id="qa-pause" data-transition="fade">
+<svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="qpblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#D9D2C7"/><g filter="url(#qpblur)"><circle cx="1880" cy="1040" r="420" fill="#E3A587" opacity="0.75"/><circle cx="80" cy="60" r="360" fill="#B8C7D6" opacity="0.7"/></g></svg>
+<p class="hdr-l">Voca</p>
+<p class="hdr-r">Behind the pause</p>
+<h2 class="title">One question, one answer, no dead air.</h2>
+<div class="stats">
+<div class="stat"><p class="stat-num">0.5 s</p><p class="stat-text">Our server answers the agent, so the line never stalls.</p></div>
+<div class="stat"><p class="stat-num">15 s</p><p class="stat-text">“Thanks for holding” plays while you decide.</p></div>
+<div class="stat"><p class="stat-num key">45 s</p><p class="stat-text">Your time to reply. Tap or timeout: only one counts.</p></div>
+<div class="stat"><p class="stat-num">5 s</p><p class="stat-text">Said “let me check” but never asked? We ask for it.</p></div>
+</div>
+<p class="source">Paused calls offer a call-back after 2 minutes.</p>
+<aside>Backup slide, only if a judge asks about the pause.
+
+What happens when it’s unsure? It calls our ask_user tool. In one step, our server saves the question, starts your 45-second clock and lines up the “thanks for holding” lines, then answers in under half a second. If they push: nothing slow happens inside that step, and it all saves or none of it does, so a crash can’t leave half a question.
+
+What if I tap just as time runs out? Only one counts. Your tap and the timeout both lock the same record and check the clock; whichever gets there first wins, and the other is told “too late”. The agent never hears two answers.
+
+What if it says “let me check” and never asks? That happened on a real call. Now, after 5 seconds of silence, the server asks you itself and quotes what the business said.
+
+What if the business changes its offer while I decide? The new question replaces the old one. You only ever see one.
+
+What if I never answer? It may only take a fallback you already listed, and code checks which one. Otherwise it ends politely and marks the call for follow-up.
+
+Will a receptionist really hold that long? Honestly, that’s our biggest untested risk. That’s why it says “thanks for holding” every 15 seconds and offers a call-back after 2 minutes.
+
+How does the ping reach me? A live card in the open tab, in about a second. Notifications for a background tab are designed but not shipped yet.
+
+Could the business trick it into sharing private details? Anything you marked “ask me first” is never given to the AI. The server asks you with fixed Share and Don’t share buttons.
+
+Sources: backend/app/calls/ask.py, reply.py, sweeper.py, stall.py, docs/tech-doc-during-call.md.</aside>
+</section>
+
+<section id="qa-evals" data-transition="fade">
+<svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="qeblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#DCD5CB"/><g filter="url(#qeblur)"><circle cx="120" cy="40" r="380" fill="#E3A587" opacity="0.75"/><circle cx="1500" cy="980" r="440" fill="#B8C7D6" opacity="0.7"/></g></svg>
+<p class="hdr-l">Voca</p>
+<p class="hdr-r">How we test it</p>
+<h2 class="title">We test the real agent, without a phone.</h2>
+<div class="timeline">
+<hr class="tl-line">
+<x-shape kind="ellipse" class="tl-dot" style="left:156px; top:311px"></x-shape>
+<x-shape kind="ellipse" class="tl-dot" style="left:489px; top:311px"></x-shape>
+<x-shape kind="ellipse" class="tl-dot key" style="left:814px; top:303px"></x-shape>
+<x-shape kind="ellipse" class="tl-dot key" style="left:1147px; top:303px"></x-shape>
+<x-shape kind="ellipse" class="tl-dot" style="left:1488px; top:311px"></x-shape>
+<div class="step" style="left:6px; top:60px; --i:0"><p class="step-num">01</p><h3 class="step-title">Real brief and prompt</h3><p class="step-text">Built by the code a real call uses.</p></div>
+<div class="step" style="left:339px; top:362px; --i:1"><p class="step-num">02</p><h3 class="step-title">A scripted business</h3><p class="step-text">71 situations, each played 3 times.</p></div>
+<div class="step" style="left:665px; top:60px; --i:2"><p class="step-num">03</p><h3 class="step-title key">Code checks the facts</h3><p class="step-text">Right action, right date, no rule broken?</p></div>
+<div class="step" style="left:998px; top:362px; --i:3"><p class="step-num">04</p><h3 class="step-title key">Claude reads the rest</h3><p class="step-text">Each run graded against what we expected.</p></div>
+<div class="step" style="left:1338px; top:60px; --i:4"><p class="step-num">05</p><h3 class="step-title">Fix, then test again</h3><p class="step-text">Every fix written down. Scores on a public page.</p></div>
+</div>
+<aside>Backup slide, only if a judge asks how we test.
+
+How do you test an AI on the phone? Without a phone. We give the AI exactly what a real call gets, its instructions, its tools and its opening line, then play a scripted business and record what it says and does.
+
+Why three times each? The same situation can get a different answer. Three runs catch a slip that happens one time in three. They won’t catch one in fifty.
+
+Who grades it? Plain code checks what code can: which action it took, the dates, the money. Claude grades what needs reading, from a written rubric, and Lotto spot-checks it.
+
+Isn’t an AI grading an AI circular? The must-pass safety rules are mostly code checks. The grader only compares each run with behaviour we wrote down before the test.
+
+Is the 100% on the trust slide every test? Be precise. The last run of all 71 situations was Nov 18, at 96.6%. The 100% is the re-runs on Nov 30, after the last fixes.
+
+What still fails? It sometimes calls a deposit a forbidden fee, and it takes about three seconds to answer after your tap, where we want two.
+
+Sources: backend/evals/incall (cases.json, JUDGE.md, notes/), the eval history page at cocoleunghokei.github.io/nu-outbound-call-agent.</aside>
+</section>
+
+<section id="qa-tradeoffs" data-transition="fade">
+<svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="qtblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#D9D2C7"/><g filter="url(#qtblur)"><circle cx="40" cy="1080" r="420" fill="#E3A587" opacity="0.8"/><circle cx="1900" cy="60" r="360" fill="#B8C7D6" opacity="0.7"/></g></svg>
+<p class="hdr-l">Voca</p>
+<p class="hdr-r">Trade-offs</p>
+<h2 class="title">What we chose, and what it costs.</h2>
+<div class="split">
+<p class="claim">Let the AI talk. Let code check the facts.</p>
+<div class="points">
+<div class="point"><h3 class="point-title">Speed over a smarter model.</h3><p class="point-text">A fast model replies in about 2.6 seconds.</p></div>
+<div class="point"><h3 class="point-title">Code checks your rules.</h3><p class="point-text">Plain code, not the AI, compares dates, times and money.</p></div>
+<div class="point"><h3 class="point-title">Ask more, guess less.</h3><p class="point-text">An extra ping costs a tap. A wrong booking costs a call back.</p></div>
+</div>
+</div>
+<aside>Backup slide, only if a judge asks about our choices.
+
+Why not a smarter model? On a phone call, silence is the enemy. With the model’s thinking mode on, it paused three to five seconds before answering; with it off, about one. So we chose fast, and made up for it with checks.
+
+Why not let the AI judge the offers? Because it got them wrong. It counted 3pm as “before 3pm”, noon as “morning”, and dated 83 offers in the wrong year. Now it writes the offer down, and plain code compares it with your rules before it may say yes.
+
+Doesn’t that make it rigid? If you tell it mid-call “4pm is fine too”, that counts. Never for money.
+
+Won’t it ping me too often? Code blocks a ping when the offer already fits your rules, so you’re only asked when it matters.
+
+What would you do with more time? Test the hold with real receptionists, ship background notifications, and run every test on every change.
+
+Sources: backend/app/calls/assistant.py (model settings), scoring.py and gates.py (the checks), eval run notes from Nov 30 (2.6 s reply time).</aside>
+</section>
+
 </div>
 <div id="notes"></div>
-<div id="bar"><button id="prev" aria-label="Previous slide">←</button><span id="count"></span><button id="next" aria-label="Next slide">→</button><button id="toggle">Notes (N)</button><span>F: full screen</span></div>
+<div id="bar"><button id="nav-prev" aria-label="Previous slide">←</button><span id="count"></span><button id="nav-next" aria-label="Next slide">→</button><button id="nav-notes">Notes (N)</button><span>F: full screen</span></div>
 <script>
 const slides = [...document.querySelectorAll('#stage > section')];
 const stage = document.getElementById('stage');
@@ -301,9 +405,9 @@ function show(n) {
   notes.textContent = aside ? aside.textContent.trim() : '';
   history.replaceState(null, '', '#' + (i + 1));
 }
-document.getElementById('prev').onclick = () => show(i - 1);
-document.getElementById('next').onclick = () => show(i + 1);
-document.getElementById('toggle').onclick = () => document.body.classList.toggle('notes');
+document.getElementById('nav-prev').onclick = () => show(i - 1);
+document.getElementById('nav-next').onclick = () => show(i + 1);
+document.getElementById('nav-notes').onclick = () => document.body.classList.toggle('notes');
 stage.onclick = () => show(i + 1);
 addEventListener('keydown', e => {
   if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
