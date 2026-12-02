@@ -2,13 +2,14 @@
 
 .profile-page {
   box-sizing: border-box;
-  max-width: 640px;
-  height: 100%;
+  max-width: 900px;
   margin: 0 auto;
   padding: 28px 20px 48px;
-  overflow-y: auto;
   color: var(--as-ink, #111827);
 }
+
+/* No scroll box here: the shell's main area scrolls, so the scrollbar sits at the window's
+   right edge rather than beside this centred column. */
 
 .profile-head h1 {
   margin: 0 0 4px;
@@ -31,14 +32,150 @@
 
 .profile-form {
   margin-top: 8px;
+  /* The "Ask me first" explanation switches to an info button when the form is narrow. */
+  container-type: inline-size;
+}
+
+/* Two columns: the detail on the left, its sharing choice on the right, level with the input. */
+.profile-columns,
+.profile-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  column-gap: 32px;
+}
+
+.profile-columns {
+  padding: 18px 0 6px;
+  border-bottom: 1px solid var(--as-line, #e5e9f0);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--as-muted, #6b7280);
+}
+
+.profile-col-call {
+  position: relative;
+}
+
+.profile-col-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Wide: the explanation sits under "On a call" and the info button is hidden. */
+.profile-col-desc {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.4;
+}
+
+.profile-info {
+  display: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--as-muted, #6b7280);
+  background: transparent;
+  cursor: pointer;
+}
+
+.profile-info svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.profile-info:hover,
+.profile-info:focus-visible {
+  color: var(--as-brand, #1a6dff);
+}
+
+.profile-info:focus-visible {
+  outline: 2px solid var(--as-brand, #1a6dff);
+}
+
+/* Narrow: no room for the text, so it becomes a tooltip on the info button. */
+@container (max-width: 640px) {
+  .profile-info {
+    display: grid;
+  }
+
+  .profile-col-desc {
+    display: none;
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 10;
+    width: min(280px, 80vw);
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: var(--as-ink, #111827);
+    color: #fff;
+  }
+
+  .profile-col-call:hover .profile-col-desc,
+  .profile-col-call:focus-within .profile-col-desc,
+  .profile-col-call.open .profile-col-desc {
+    display: block;
+  }
 }
 
 .profile-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  row-gap: 6px;
   padding: 16px 0;
   border-bottom: 1px solid var(--as-line, #e5e9f0);
+}
+
+.profile-row > label,
+.profile-row > input,
+.profile-row > small {
+  grid-column: 1;
+}
+
+.profile-row > .profile-share {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+}
+
+.profile-fixed {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  font-size: 13px;
+  color: var(--as-muted, #6b7280);
+}
+
+/* Narrow screens: back to one column, the choice under the input. */
+@media (max-width: 760px) {
+  .profile-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-col-details,
+  .profile-fixed {
+    display: none;
+  }
+
+  .profile-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profile-row > .profile-share {
+    grid-column: 1;
+    grid-row: auto;
+  }
 }
 
 .profile-row label {
@@ -74,6 +211,7 @@
 .profile-share {
   display: inline-flex;
   align-self: flex-start;
+  justify-self: start;
   gap: 4px;
   padding: 3px;
   border-radius: 12px;
@@ -103,10 +241,6 @@
 
 .profile-share button:focus-visible {
   outline: 2px solid var(--as-brand, #1a6dff);
-}
-
-.profile-hint {
-  margin-top: 14px;
 }
 
 .profile-warn {
