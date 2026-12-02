@@ -1,7 +1,8 @@
 """Build the designed deck into one standalone web page.
 
 Reads slides/designed (deck.json, deck.css, slides/<id>.html) and writes a single HTML file
-with a small viewer: arrow keys or click to move, N for speaker notes, F for full screen.
+with a small viewer: arrow keys or click to move, N for speaker notes, F for full screen,
+S to open or close the slide list on the left.
 
     python3 slides/build_page.py out/deck/index.html
 
@@ -43,6 +44,30 @@ x-connector[head="end"]::after { content: ""; position: absolute; right: -2px; t
   font: 17px/1.5 'Hanken Grotesk', Arial, sans-serif; color: #F4EEE6;
   background: rgba(28, 24, 22, 0.94); }
 body.notes #notes { display: block; }
+#nav { position: fixed; left: 0; top: 0; bottom: 46px; width: 260px; box-sizing: border-box;
+  display: flex; flex-direction: column; font: 14px 'Hanken Grotesk', Arial, sans-serif;
+  color: #F4EEE6; background: rgba(28, 24, 22, 0.96);
+  border-right: 1px solid rgba(244, 238, 230, 0.12); transition: transform 200ms ease; }
+body.nav-closed #nav { transform: translateX(-100%); }
+#nav-head { display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 12px 10px 18px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
+  color: rgba(244, 238, 230, 0.6); }
+#nav-list { flex: 1; overflow-y: auto; margin: 0; padding: 0 8px 12px; list-style: none; }
+#nav-list li.group { margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid rgba(244, 238, 230, 0.14); }
+#nav-list button { display: flex; gap: 12px; width: 100%; padding: 8px 10px; border: 0;
+  border-radius: 6px; font: inherit; line-height: 1.3; text-align: left; color: inherit;
+  background: none; cursor: pointer; opacity: 0.72; }
+#nav-list button:hover { background: rgba(244, 238, 230, 0.08); opacity: 1; }
+#nav-list button[aria-current="true"] { background: rgba(217, 103, 63, 0.28); opacity: 1; }
+#nav-list .num { flex: none; width: 20px; color: #E3A587; font-variant-numeric: tabular-nums; }
+.nav-icon { font: 16px 'Hanken Grotesk', Arial, sans-serif; color: #F4EEE6; background: none;
+  border: 1px solid rgba(244, 238, 230, 0.3); border-radius: 6px; padding: 2px 8px;
+  cursor: pointer; }
+#nav-open { position: fixed; left: 10px; top: 10px; display: none;
+  background: rgba(28, 24, 22, 0.85); }
+body.nav-closed #nav-open { display: block; }
+body.nav-open #notes { left: 260px; }
 """
 
 VIEWER_JS = """
@@ -50,9 +75,35 @@ const slides = [...document.querySelectorAll('#stage > section')];
 const stage = document.getElementById('stage');
 const count = document.getElementById('count');
 const notes = document.getElementById('notes');
+const navList = document.getElementById('nav-list');
+const NAV_W = 260;
+const navItems = slides.map((el, k) => {
+  const head = el.querySelector('.title, .cover-name, h1, h2');
+  const label = (head ? head.textContent : el.id).trim().replace(/\\s+/g, ' ');
+  const li = document.createElement('li');
+  if (k > 0 && el.dataset.groupStart !== undefined) li.className = 'group';
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.innerHTML = '<span class="num"></span><span class="label"></span>';
+  b.querySelector('.num').textContent = k + 1;
+  b.querySelector('.label').textContent = label;
+  b.onclick = () => show(k);
+  li.appendChild(b);
+  navList.appendChild(li);
+  return b;
+});
+function navOpen() { return document.body.classList.contains('nav-open'); }
+function setNav(open) {
+  document.body.classList.toggle('nav-open', open);
+  document.body.classList.toggle('nav-closed', !open);
+  try { localStorage.setItem('deck-nav', open ? 'open' : 'closed'); } catch (e) {}
+  fit();
+}
 let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
 function fit() {
-  const s = Math.min(innerWidth / 1920, (innerHeight - 46) / 1080);
+  const left = navOpen() && innerWidth > 720 ? NAV_W : 0;
+  const s = Math.min((innerWidth - left) / 1920, (innerHeight - 46) / 1080);
+  stage.style.left = `${left + (innerWidth - left) / 2}px`;
   stage.style.transform = `scale(${s}) translate(-50%, -50%)`;
   stage.style.marginTop = '-23px';
 }
@@ -63,27 +114,57 @@ function show(n) {
   const aside = slides[i].querySelector('aside');
   notes.textContent = aside ? aside.textContent.trim() : '';
   history.replaceState(null, '', '#' + (i + 1));
+  navItems.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+  navItems[i].scrollIntoView({ block: 'nearest' });
 }
 document.getElementById('nav-prev').onclick = () => show(i - 1);
 document.getElementById('nav-next').onclick = () => show(i + 1);
 document.getElementById('nav-notes').onclick = () => document.body.classList.toggle('notes');
+document.getElementById('nav-slides').onclick = () => setNav(!navOpen());
+document.getElementById('nav-close').onclick = () => setNav(false);
+document.getElementById('nav-open').onclick = () => setNav(true);
 stage.onclick = () => show(i + 1);
 addEventListener('keydown', e => {
   if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
   if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1);
   if (e.key === 'n' || e.key === 'N') document.body.classList.toggle('notes');
+  if (e.key === 's' || e.key === 'S') setNav(!navOpen());
   if (e.key === 'f' || e.key === 'F') {
     document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
   }
 });
 addEventListener('resize', fit);
-fit(); show(i);
+let saved = null;
+try { saved = localStorage.getItem('deck-nav'); } catch (e) {}
+setNav(saved ? saved === 'open' : innerWidth > 720);
+show(i);
 """
 
 
 # Element ids the viewer looks up. A slide with one of these ids would capture the lookup and
 # break that control (slide "next" once stole the → button's click handler).
-VIEWER_IDS = frozenset({"stage", "notes", "bar", "count", "nav-prev", "nav-next", "nav-notes"})
+VIEWER_IDS = frozenset(
+    {
+        "stage",
+        "notes",
+        "bar",
+        "count",
+        "nav",
+        "nav-head",
+        "nav-list",
+        "nav-open",
+        "nav-close",
+        "nav-slides",
+        "nav-prev",
+        "nav-next",
+        "nav-notes",
+    }
+)
+
+
+def _mark_group_start(section_html: str) -> str:
+    """Tag a slide's opening <section> as the first of a deck.json section (a list divider)."""
+    return section_html.replace("<section ", "<section data-group-start ", 1)
 
 
 def build() -> str:
@@ -97,8 +178,12 @@ def build() -> str:
         f'<link rel="stylesheet" href="{html.escape(face["href"])}">\n'
         for face in deck.get("faces", {}).values()
     )
+    starts = {sec["start"] for sec in deck.get("sections", {}).values()}
     sections = "\n".join(
-        (HERE / "slides" / f"{sid}.html").read_text(encoding="utf-8") for sid in deck["order"]
+        _mark_group_start((HERE / "slides" / f"{sid}.html").read_text(encoding="utf-8"))
+        if sid in starts
+        else (HERE / "slides" / f"{sid}.html").read_text(encoding="utf-8")
+        for sid in deck["order"]
     )
     title = html.escape(deck.get("title", "Deck"))
     return f"""<!doctype html>
@@ -115,7 +200,16 @@ def build() -> str:
 {sections}
 </div>
 <div id="notes"></div>
-<div id="bar"><button id="nav-prev" aria-label="Previous slide">←</button><span id="count"></span><button id="nav-next" aria-label="Next slide">→</button><button id="nav-notes">Notes (N)</button><span>F: full screen</span></div>
+<nav id="nav" aria-label="Slides">
+<div id="nav-head"><span>Slides</span>
+<button id="nav-close" class="nav-icon" aria-label="Collapse slide list">«</button></div>
+<ol id="nav-list"></ol>
+</nav>
+<button id="nav-open" class="nav-icon" aria-label="Open slide list">☰</button>
+<div id="bar"><button id="nav-prev" aria-label="Previous slide">←</button>
+<span id="count"></span><button id="nav-next" aria-label="Next slide">→</button>
+<button id="nav-slides">Slides (S)</button><button id="nav-notes">Notes (N)</button>
+<span>F: full screen</span></div>
 <script>{VIEWER_JS}</script>
 </body>
 </html>
