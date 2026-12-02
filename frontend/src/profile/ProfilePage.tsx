@@ -63,6 +63,8 @@ export function ProfilePage({ profile, userId, onSaved, notOnboarded = false, lo
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
+  // Narrow screens show the "Ask me first" explanation behind an info button; this opens it on tap.
+  const [askInfoOpen, setAskInfoOpen] = useState(false)
 
   const readOnly = userId === null
   const shownCallingName = callingNameEdited ? form.callingName : defaultCallingName(form.fullName)
@@ -99,14 +101,36 @@ export function ProfilePage({ profile, userId, onSaved, notOnboarded = false, lo
         <h1>Profile</h1>
         <p className="profile-muted">What the agent knows about you, and what it may say on a call. Changes apply to your next call.</p>
       </header>
-      {readOnly && <p className="profile-note">Demo mode: this is sample data, and nothing can be saved.</p>}
       {notOnboarded && !readOnly && (
         <p className="profile-note">You haven't set up your profile yet. Fill in the first four fields and save to place a call.</p>
       )}
       <form onSubmit={(e) => void save(e)} className="profile-form">
-        <div className="profile-columns" aria-hidden="true">
-          <span>Your details</span>
-          <span>On a call</span>
+        <div className="profile-columns">
+          <span className="profile-col-details" aria-hidden="true">
+            Your details
+          </span>
+          <div className={askInfoOpen ? 'profile-col-call open' : 'profile-col-call'}>
+            <div className="profile-col-title">
+              <span aria-hidden="true">On a call</span>
+              <button
+                type="button"
+                className="profile-info"
+                aria-label="What Ask me first means"
+                aria-describedby="profile-ask-hint"
+                aria-expanded={askInfoOpen}
+                onClick={() => setAskInfoOpen((open) => !open)}
+                onBlur={() => setAskInfoOpen(false)}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 11v5M12 8h.01" />
+                </svg>
+              </button>
+            </div>
+            <p id="profile-ask-hint" className="profile-col-desc">
+              "Ask me first" means the agent always pauses the call and pings you before saying that detail, however sure it is.
+            </p>
+          </div>
         </div>
         <div className="profile-row">
           <label htmlFor="profile-full-name">Full name</label>
@@ -152,7 +176,6 @@ export function ProfilePage({ profile, userId, onSaved, notOnboarded = false, lo
           <input id="profile-address" type="text" value={form.address} onChange={(e) => change({ address: e.target.value })} autoComplete="street-address" disabled={readOnly} />
           <SharingChoice label={SHARE_LABELS.address} value={form.sharing.address} onChange={(v) => setSharing('address', v)} />
         </div>
-        <p className="profile-muted profile-hint">"Ask me first" means the agent always pauses the call and pings you before saying that detail, however sure it is.</p>
         {problem && <p className="profile-warn" role="alert">{problem}</p>}
         {saved && <p className="profile-ok" role="status">Saved. It applies to your next call.</p>}
         <div className="profile-actions">
