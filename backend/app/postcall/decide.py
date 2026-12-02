@@ -54,13 +54,18 @@ Turn = tuple[str, str]
 _AGREEMENT = (
     r"yes|yeah|yep|yup|sure|ok|okay|alright|all right|absolutely|perfect|great|fine|"
     r"that sounds good|that sounds great|sounds good|sounds great|that works|it works|"
-    r"that's fine|that is fine|works for me|that's great|that's right|that's correct|correct"
+    r"that's fine|that is fine|works for me|that's great|that's right|that's correct|correct|"
+    r"that is right|that is correct|that's perfect|exactly|definitely|of course|"
+    r"you're all set|you are all set|all set|you're set|you're booked|it's booked|booked|"
+    r"confirmed|done|got it|you got it|will do|no problem|that's it|that's all"
 )
 # Politeness that may follow the yes ("Yep. Thanks.", "Yes. See you.") without changing its
 # meaning. It never counts on its own: a bare "Thanks." or "See you." answers nothing.
 _COURTESY = (
     r"thank you so much|thanks so much|thanks a lot|thank you|thanks|much appreciated|"
-    r"see you then|see you there|see you soon|see you"
+    r"see you then|see you there|see you soon|see you|please|"
+    r"have a good one|have a good day|have a nice day|have a great day|"
+    r"goodbye|bye bye|bye"
 )
 PLAIN_AGREEMENT = re.compile(
     rf"^(?=\W*(?:{_AGREEMENT})\b)\W*(?:(?:{_AGREEMENT}|{_COURTESY})\b[\s,.!]*)+$",
@@ -414,12 +419,12 @@ def _names_another_date(text: str) -> bool:
 def affirmed_proposals(turns: Sequence[Turn]) -> list[tuple[str, str]]:
     """What the business agreed to with a plain "yes", as (clause, earlier agent words).
 
-    A business line made only of agreement words ("Yeah. Sure.") that comes straight after an
-    agent line, with no business refusal on or after it, means the business agreed to what the
-    agent just said. Each clause of that agent line (questions included: "Would 7:30 work?")
-    is returned lowercased, with everything the agent said up to and including that line, so
-    the caller can look for the date there. A clause that is itself a refusal ("let me check")
-    is left out.
+    A business line made only of agreement words ("Yeah. Sure.") that comes straight after the
+    agent spoke, with no business refusal on or after it, means the business agreed to what the
+    agent just said. Each clause of the agent's turn (``agent_turn_before``; questions
+    included: "Would 7:30 work?") is returned lowercased, with everything the agent said up to
+    and including that turn, so the caller can look for the date there. A clause that is
+    itself a refusal ("let me check") is left out.
     """
     refusal_after = [False] * (len(turns) + 1)
     for index in range(len(turns) - 1, -1, -1):
@@ -438,9 +443,21 @@ def affirmed_proposals(turns: Sequence[Turn]) -> list[tuple[str, str]]:
             continue
         earlier = " ".join(said_by_agent)
         found.extend(
-            (_fold(part), earlier) for part in clauses(turns[index - 1][1]) if not is_refusal(part)
+            (_fold(part), earlier)
+            for part in clauses(agent_turn_before(turns, index))
+            if not is_refusal(part)
         )
     return found
+
+
+def agent_turn_before(turns: Sequence[Turn], index: int) -> str:
+    """Everything the agent said between the business's previous line and ``turns[index]``,
+    joined. Speech-to-text often stores one spoken turn as several lines ("... at 1 PM with
+    an ice pack." then "Is that right?"), and the transcript view shows them as one."""
+    start = index
+    while start > 0 and turns[start - 1][0] == "agent":
+        start -= 1
+    return " ".join(text.strip() for _, text in turns[start:index])
 
 
 def evidence_clauses(business_lines: list[str]) -> list[str]:

@@ -144,6 +144,16 @@ def test_a_plain_yes_backs_only_the_row_the_question_was_about() -> None:
     assert affirmed_evidence("Ice pack", "Yes.", late) == []
 
 
+def test_a_plain_yes_to_a_question_split_over_two_agent_lines_is_evidence() -> None:
+    split = [
+        (1, "agent", "We'll skip the mochi. I also need an ice pack."),
+        (2, "agent", "Can you include one?"),
+        (3, "business", "Yes."),
+    ]
+    assert affirmed_evidence("Ice pack", "Yes.", split) == [3]
+    assert affirmed_evidence("Mochi", "Yes.", split) == []
+
+
 def test_amount_said_in_digits_and_words() -> None:
     assert amount_said(300, TURNS)  # "$3"
     turns: list[SeqTurn] = [
