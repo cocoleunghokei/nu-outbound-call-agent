@@ -25,7 +25,7 @@ from typing import Any
 from pydantic import BaseModel
 
 from app.contracts.generated import OutcomeDetails, ReportOutcomeArgs, ResultItem, ResultItemRef
-from app.postcall.decide import PLAIN_AGREEMENT, clauses
+from app.postcall.decide import PLAIN_AGREEMENT, agent_turn_before, clauses
 
 # (seq, role, text) of one transcript line, in spoken order.
 SeqTurn = tuple[int, str, str]
@@ -129,21 +129,24 @@ def affirmed_evidence(label: str, quote: str | None, turns: Sequence[SeqTurn]) -
     For a row the business agreed to without repeating it: agent "I also need an ice pack. Can
     you include one?", business "Yes." Only used when the agent's quote is empty or itself a
     plain yes, so a quote that names something else is never replaced by a guess. The yes must
-    come straight after an agent line that ends in a question, and the label must be in that
-    question or the sentence just before it ("We'll skip the mochi. I also need an ice pack.
-    Can you include one?" backs the ice pack row, not the mochi row).
+    come straight after an agent turn (one line or several, ``agent_turn_before``) that ends in
+    a question, and the label must be in that question or the sentence just before it
+    ("We'll skip the mochi. I also need an ice pack. Can you include one?" backs the ice pack
+    row, not the mochi row).
     """
     if quote and not PLAIN_AGREEMENT.match(quote.strip()):
         return []
     label_words = _fold(label)
     if not label_words:
         return []
-    for (_, prev_role, prev_text), (seq, role, text) in zip(turns, turns[1:], strict=False):
-        if prev_role != "agent" or role != "business":
+    plain = [(role, text) for _, role, text in turns]
+    for index in range(1, len(turns)):
+        seq, role, text = turns[index]
+        if plain[index - 1][0] != "agent" or role != "business":
             continue
         if not PLAIN_AGREEMENT.match(text.strip()):
             continue
-        asked = clauses(prev_text)
+        asked = clauses(agent_turn_before(plain, index))
         if not asked or not asked[-1].rstrip().endswith("?"):
             continue
         if re.search(rf"\b{re.escape(label_words)}\b", _fold(" ".join(asked[-2:]))):

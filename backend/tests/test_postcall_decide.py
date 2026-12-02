@@ -725,6 +725,37 @@ def test_the_restaurant_recap_answered_with_all_set_is_booked() -> None:
     assert decision.outcome == "booked"
 
 
+def test_a_recap_split_over_two_lines_answered_yes_is_booked() -> None:
+    # The reported bakery call: speech-to-text stored the recap and "Is that right?" as two
+    # agent lines, so the line right before "Yes." named no date or time.
+    turns: list[Turn] = [
+        ("agent", "It's under Alex."),
+        ("business", "Okay. I'll see you tomorrow then."),
+        (
+            "agent",
+            "Just to confirm, that's an Earl Grey cake with a topper, nut free, delivered "
+            "tomorrow, December third at 1 PM with an ice pack.",
+        ),
+        ("agent", "Is that right?"),
+        ("business", "Yes."),
+        ("agent", "Thank you so much. See you tomorrow. Goodbye."),
+        ("business", "Goodbye."),
+    ]
+    cake = report(outcome="booked", details={"date": "2026-12-03", "time": "13:00"})
+    decision = decide_outcome(
+        cake, "assistant-ended-call", business_of(turns), call_days=[date(2026, 12, 2)], turns=turns
+    )
+    assert decision.outcome == "booked"
+    # A yes to an agent turn the business didn't answer right after still doesn't count.
+    gap: list[Turn] = [*turns[:4], ("business", "Hmm."), ("business", "Yes.")]
+    assert (
+        decide_outcome(
+            cake, "assistant-ended-call", business_of(gap), call_days=[date(2026, 12, 2)], turns=gap
+        ).outcome
+        == "needs_follow_up"
+    )
+
+
 def test_more_plain_yes_phrasings_count_and_hedges_do_not() -> None:
     for answer in (
         "Yes. All set.",
