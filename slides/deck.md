@@ -115,3 +115,86 @@ Times it happened in our test calls, before → after the fix. Test runs Nov 18�
 Try it: nu-outbound-call-agent-frontend.vercel.app
 
 > **Notes:** That was one call. Next, three things. Calendar: it reads your schedule, so it can say "you have class then" before accepting. Voice takeover: for the moments you want to step in yourself. And caller ID from your own number, so businesses recognise you. Thanks. We're Voca, and we'd love your questions.
+
+---
+
+<!-- slide 8 · layout: 12-stat-row · header: Q&A · THE PAUSE -->
+# One question, one answer, no dead air.
+
+**0.5 s** · We answer the agent's ask_user before the line goes quiet.
+
+**15 s** · "Thanks for holding" plays while you decide.
+
+**45 s** · Your reply window. Tap or timeout: exactly one wins.
+
+**5 s** · Said "let me check" but never asked? We ask for it.
+
+Paused calls end with a call-back offer after 2 min.
+
+> **Notes:** Backup, Coco answers. Say the short answer; go to "if they push" only when asked.
+>
+> **What happens when it's unsure?** It calls a tool, ask_user. Our server saves the question, starts your 45-second clock and queues the hold lines in one database transaction, then answers in under half a second. *If they push:* no network calls inside that transaction, so a crash can't leave half a ping (backend/app/calls/ask.py).
+>
+> **You tap just as time runs out?** Only one counts. *If they push:* the reply and the timeout sweeper both lock the ping's row and check the clock after the lock; the loser gets "too late" (reply.py, sweeper.py).
+>
+> **It says "let me check" but never asks?** It happened on a real call. After 5 s of silence the server asks you itself, quoting the business (stall.py).
+>
+> **The business changes the offer mid-wait?** The new question replaces the old one. You only see one.
+>
+> **You never answer?** It may only take a fallback you listed, and code checks it names which one. Otherwise it ends politely and marks the call Needs follow-up.
+>
+> **Will a receptionist hold 45 s?** Honestly, our biggest untested risk. Hold line every 15 s, silence timeout raised to 60 s, 2-minute cap.
+>
+> **How does the ping reach me?** A live card in the open tab through Supabase Realtime. Background push is designed and queued, not shipped yet.
+>
+> **Could the business trick it into sharing private details?** "Ask me first" values are never in the AI's prompt. The server asks you with fixed Share / Don't share buttons.
+
+---
+
+<!-- slide 9 · layout: 16-timeline · header: Q&A · HOW WE TEST IT -->
+# We test the real agent, without a phone.
+
+1 **Real brief and prompt** · Built by the same code the live call uses.
+2 **Scripted business** · 71 cases, each played 3 times on the live model.
+3 **Code checks** · Right tool, right facts, no rule broken?
+4 **Claude judges** · Reads every run against the written expected behaviour.
+5 **Fix, then re-run** · Each fix gets a note. Scores go on a public page.
+
+> **Notes:** Backup, Coco answers.
+>
+> **How do you test an AI on the phone?** No phone. We send the model the exact prompt, tools and opening line a real call gets, play a scripted business, and record what it says and which tool it calls. *If they push:* backend/evals/incall; 71 cases in cases.json, temperature 0.2, same as live.
+>
+> **Why 3 runs?** The same input can give different answers. 3 runs catch a slip that happens 1 time in 3, not 1 in 50.
+>
+> **Who grades it?** Code checks what code can: tool calls, dates, money. Claude grades what needs reading, from a written rubric (JUDGE.md), and Lotto spot-checks.
+>
+> **Isn't an AI grading an AI circular?** The must-pass safety rules are mostly code checks. The judge only reads, against expected behaviour we wrote down first.
+>
+> **Is 100% the whole test set?** Be precise: the last full run of every case was Nov 18, 96.6% must-pass. The 100% is the targeted re-runs on Nov 30 after the last fixes. 24 runs are on the history page.
+>
+> **What's still failing?** It sometimes calls a deposit a forbidden fee, and it takes about 3 s to answer after your tap, against a 2 s target.
+
+---
+
+<!-- slide 10 · layout: 19-claim-with-list · header: Q&A · TRADE-OFFS -->
+# What we chose, and what it costs.
+
+Let the AI talk. Let code check the facts.
+
+**Speed over a smarter model.** A fast, non-reasoning model answers in about 2.6 s.
+
+**Code checks your rules.** Dates, times and money are compared in Python.
+
+**Ask more, guess less.** A needless ping costs a tap. A wrong booking costs a call back.
+
+> **Notes:** Backup, Coco answers.
+>
+> **Why not a smarter model?** On a live call silence is the enemy. With thinking mode on, it paused 3 to 5 seconds before replying; with it off, about 1 second. *If they push:* DeepSeek deepseek-flash through Vapi, temperature 0.2 (backend/app/calls/assistant.py). Decision turns P50 2.6 s, P95 2.8 s in the Nov 30 eval.
+>
+> **Why not let the AI judge offers?** It got them wrong: 3pm counted as "before 3pm", noon as "morning", 83 dates in the wrong year. Now it writes the offer down as data and Python compares it with your rules before it may say yes (scoring.py, gates.py).
+>
+> **Doesn't that make it rigid?** If you tell it mid-call "4pm is fine too", that instruction counts. Never for money.
+>
+> **Won't it ping too much?** Code refuses a ping when the offer already fits your rules, so you're only asked when it matters.
+>
+> **What would you change with more time?** A real receptionist hold test, background push, and a full eval run on every change.

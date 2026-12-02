@@ -1,0 +1,30 @@
+<section id="qa-pause" data-transition="fade">
+<svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="qpblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#D9D2C7"/><g filter="url(#qpblur)"><circle cx="1880" cy="1040" r="420" fill="#E3A587" opacity="0.75"/><circle cx="80" cy="60" r="360" fill="#B8C7D6" opacity="0.7"/></g></svg>
+<p class="hdr-l">Voca</p>
+<p class="hdr-r">Q&amp;A · The pause</p>
+<h2 class="title">One question, one answer, no dead air.</h2>
+<div class="stats">
+<div class="stat"><p class="stat-num">0.5 s</p><p class="stat-text">We answer the agent’s ask_user before the line goes quiet.</p></div>
+<div class="stat"><p class="stat-num">15 s</p><p class="stat-text">“Thanks for holding” plays while you decide.</p></div>
+<div class="stat"><p class="stat-num key">45 s</p><p class="stat-text">Your reply window. Tap or timeout: exactly one wins.</p></div>
+<div class="stat"><p class="stat-num">5 s</p><p class="stat-text">Said “let me check” but never asked? We ask for it.</p></div>
+</div>
+<p class="source">Paused calls end with a call-back offer after 2 min.</p>
+<aside>Backup, Coco answers. Say the short answer; go to “if they push” only when asked.
+
+What happens when it’s unsure? It calls a tool, ask_user. Our server saves the question, starts your 45-second clock and queues the hold lines in one database transaction, then answers in under half a second. If they push: no network calls inside that transaction, so a crash can’t leave half a ping (backend/app/calls/ask.py).
+
+You tap just as time runs out? Only one counts. If they push: the reply and the timeout sweeper both lock the ping’s row and check the clock after the lock; the loser gets “too late” (reply.py, sweeper.py).
+
+It says “let me check” but never asks? It happened on a real call. After 5 s of silence the server asks you itself, quoting the business (stall.py).
+
+The business changes the offer mid-wait? The new question replaces the old one. You only see one.
+
+You never answer? It may only take a fallback you listed, and code checks it names which one. Otherwise it ends politely and marks the call Needs follow-up.
+
+Will a receptionist hold 45 s? Honestly, our biggest untested risk. Hold line every 15 s, silence timeout raised to 60 s, 2-minute cap.
+
+How does the ping reach me? A live card in the open tab through Supabase Realtime. Background push is designed and queued, not shipped yet.
+
+Could the business trick it into sharing private details? “Ask me first” values are never in the AI’s prompt. The server asks you with fixed Share / Don’t share buttons.</aside>
+</section>

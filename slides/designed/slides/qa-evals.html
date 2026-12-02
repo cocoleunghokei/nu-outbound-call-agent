@@ -1,0 +1,32 @@
+<section id="qa-evals" data-transition="fade">
+<svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="qeblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#DCD5CB"/><g filter="url(#qeblur)"><circle cx="120" cy="40" r="380" fill="#E3A587" opacity="0.75"/><circle cx="1500" cy="980" r="440" fill="#B8C7D6" opacity="0.7"/></g></svg>
+<p class="hdr-l">Voca</p>
+<p class="hdr-r">Q&amp;A · How we test it</p>
+<h2 class="title">We test the real agent, without a phone.</h2>
+<div class="timeline">
+<hr class="tl-line">
+<x-shape kind="ellipse" class="tl-dot" style="left:156px; top:311px"></x-shape>
+<x-shape kind="ellipse" class="tl-dot" style="left:489px; top:311px"></x-shape>
+<x-shape kind="ellipse" class="tl-dot key" style="left:814px; top:303px"></x-shape>
+<x-shape kind="ellipse" class="tl-dot key" style="left:1147px; top:303px"></x-shape>
+<x-shape kind="ellipse" class="tl-dot" style="left:1488px; top:311px"></x-shape>
+<div class="step" style="left:6px; top:60px; --i:0"><p class="step-num">01</p><h3 class="step-title">Real brief and prompt</h3><p class="step-text">Built by the same code the live call uses.</p></div>
+<div class="step" style="left:339px; top:362px; --i:1"><p class="step-num">02</p><h3 class="step-title">Scripted business</h3><p class="step-text">71 cases, each played 3 times on the live model.</p></div>
+<div class="step" style="left:665px; top:60px; --i:2"><p class="step-num">03</p><h3 class="step-title key">Code checks</h3><p class="step-text">Right tool, right facts, no rule broken?</p></div>
+<div class="step" style="left:998px; top:362px; --i:3"><p class="step-num">04</p><h3 class="step-title key">Claude judges</h3><p class="step-text">Reads every run against the written expected behaviour.</p></div>
+<div class="step" style="left:1338px; top:60px; --i:4"><p class="step-num">05</p><h3 class="step-title">Fix, then re-run</h3><p class="step-text">Each fix gets a note. Scores go on a public page.</p></div>
+</div>
+<aside>Backup, Coco answers.
+
+How do you test an AI on the phone? No phone. We send the model the exact prompt, tools and opening line a real call gets, play a scripted business, and record what it says and which tool it calls. If they push: backend/evals/incall; 71 cases in cases.json, temperature 0.2, same as live.
+
+Why 3 runs? The same input can give different answers. 3 runs catch a slip that happens 1 time in 3, not 1 in 50.
+
+Who grades it? Code checks what code can: tool calls, dates, money. Claude grades what needs reading, from a written rubric (JUDGE.md), and Lotto spot-checks.
+
+Isn’t an AI grading an AI circular? The must-pass safety rules are mostly code checks. The judge only reads, against expected behaviour we wrote down first.
+
+Is 100% the whole test set? Be precise: the last full run of every case was Nov 18, 96.6% must-pass. The 100% is the targeted re-runs on Nov 30 after the last fixes. 24 runs are on the history page.
+
+What’s still failing? It sometimes calls a deposit a forbidden fee, and it takes about 3 s to answer after your tap, against a 2 s target.</aside>
+</section>
