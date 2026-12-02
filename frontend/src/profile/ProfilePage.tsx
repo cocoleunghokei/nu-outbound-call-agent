@@ -104,6 +104,10 @@ export function ProfilePage({ profile, userId, onSaved, notOnboarded = false, lo
         <p className="profile-note">You haven't set up your profile yet. Fill in the first four fields and save to place a call.</p>
       )}
       <form onSubmit={(e) => void save(e)} className="profile-form">
+        <div className="profile-columns" aria-hidden="true">
+          <span>Your details</span>
+          <span>On a call</span>
+        </div>
         <div className="profile-row">
           <label htmlFor="profile-full-name">Full name</label>
           <input id="profile-full-name" type="text" value={form.fullName} onChange={(e) => change({ fullName: e.target.value })} autoComplete="name" required disabled={readOnly} />
@@ -124,6 +128,7 @@ export function ProfilePage({ profile, userId, onSaved, notOnboarded = false, lo
             disabled={readOnly}
             aria-describedby="profile-calling-hint"
           />
+          <span className="profile-fixed">Always said</span>
           <small id="profile-calling-hint">Always said on calls: "calling on behalf of {shownCallingName || '…'}". It can't be set to Ask me first.</small>
         </div>
         <div className="profile-row">
