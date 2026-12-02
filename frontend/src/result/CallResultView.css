@@ -8,7 +8,9 @@
   --cr-warn: #7a4300;
   --cr-warn-soft: #fff3df;
 
-  max-width: 1120px;
+  /* Fills the screen area like the history list does; no cap, so wide windows have no
+     empty band on the right. */
+  width: 100%;
   color: var(--cr-ink);
 }
 
@@ -21,7 +23,7 @@
 
 @media (min-width: 1000px) {
   .cr-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(340px, 440px);
+    grid-template-columns: minmax(0, 3fr) minmax(360px, 2fr);
     gap: 32px;
     align-items: start;
   }
