@@ -64,9 +64,9 @@ function show(n) {
   notes.textContent = aside ? aside.textContent.trim() : '';
   history.replaceState(null, '', '#' + (i + 1));
 }
-document.getElementById('prev').onclick = () => show(i - 1);
-document.getElementById('next').onclick = () => show(i + 1);
-document.getElementById('toggle').onclick = () => document.body.classList.toggle('notes');
+document.getElementById('nav-prev').onclick = () => show(i - 1);
+document.getElementById('nav-next').onclick = () => show(i + 1);
+document.getElementById('nav-notes').onclick = () => document.body.classList.toggle('notes');
 stage.onclick = () => show(i + 1);
 addEventListener('keydown', e => {
   if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
@@ -81,8 +81,17 @@ fit(); show(i);
 """
 
 
+# Element ids the viewer looks up. A slide with one of these ids would capture the lookup and
+# break that control (slide "next" once stole the → button's click handler).
+VIEWER_IDS = frozenset({"stage", "notes", "bar", "count", "nav-prev", "nav-next", "nav-notes"})
+
+
 def build() -> str:
+    """Return the standalone deck page; refuse slide ids that clash with the viewer's own."""
     deck = json.loads((HERE / "deck.json").read_text(encoding="utf-8"))
+    clashes = sorted(VIEWER_IDS.intersection(deck["order"]))
+    if clashes:
+        raise SystemExit(f"slide ids clash with the viewer's element ids: {', '.join(clashes)}")
     css = (HERE / "deck.css").read_text(encoding="utf-8")
     fonts = "".join(
         f'<link rel="stylesheet" href="{html.escape(face["href"])}">\n'
@@ -106,7 +115,7 @@ def build() -> str:
 {sections}
 </div>
 <div id="notes"></div>
-<div id="bar"><button id="prev" aria-label="Previous slide">←</button><span id="count"></span><button id="next" aria-label="Next slide">→</button><button id="toggle">Notes (N)</button><span>F: full screen</span></div>
+<div id="bar"><button id="nav-prev" aria-label="Previous slide">←</button><span id="count"></span><button id="nav-next" aria-label="Next slide">→</button><button id="nav-notes">Notes (N)</button><span>F: full screen</span></div>
 <script>{VIEWER_JS}</script>
 </body>
 </html>
