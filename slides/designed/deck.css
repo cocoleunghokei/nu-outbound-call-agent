@@ -96,3 +96,11 @@ section.dark { background: var(--dusk); color: var(--paper); }
 .try { font-size: 36px; font-weight: 500; color: var(--ink); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+/* Q&A backup: stat row */
+.stats { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 64px; margin-top: 160px; }
+.stat { border-top: 2px solid rgba(42, 37, 34, 0.35); padding-top: 36px; }
+.stat-num { font-size: 120px; font-weight: 400; line-height: 1; letter-spacing: -2px; color: var(--ink); }
+.stat-num.key { color: var(--ember-text); }
+.stat-text { font-size: 30px; line-height: 1.35; margin-top: 28px; color: var(--ink-soft); }
+.stats + .source { margin-top: 120px; }
