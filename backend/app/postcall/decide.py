@@ -54,13 +54,18 @@ Turn = tuple[str, str]
 _AGREEMENT = (
     r"yes|yeah|yep|yup|sure|ok|okay|alright|all right|absolutely|perfect|great|fine|"
     r"that sounds good|that sounds great|sounds good|sounds great|that works|it works|"
-    r"that's fine|that is fine|works for me|that's great|that's right|that's correct|correct"
+    r"that's fine|that is fine|works for me|that's great|that's right|that's correct|correct|"
+    r"that is right|that is correct|that's perfect|exactly|definitely|of course|"
+    r"you're all set|you are all set|all set|you're set|you're booked|it's booked|booked|"
+    r"confirmed|done|got it|you got it|will do|no problem|that's it|that's all"
 )
 # Politeness that may follow the yes ("Yep. Thanks.", "Yes. See you.") without changing its
 # meaning. It never counts on its own: a bare "Thanks." or "See you." answers nothing.
 _COURTESY = (
     r"thank you so much|thanks so much|thanks a lot|thank you|thanks|much appreciated|"
-    r"see you then|see you there|see you soon|see you"
+    r"see you then|see you there|see you soon|see you|please|"
+    r"have a good one|have a good day|have a nice day|have a great day|"
+    r"goodbye|bye bye|bye"
 )
 PLAIN_AGREEMENT = re.compile(
     rf"^(?=\W*(?:{_AGREEMENT})\b)\W*(?:(?:{_AGREEMENT}|{_COURTESY})\b[\s,.!]*)+$",

@@ -1863,6 +1863,64 @@
           "time": "13:00"
         }
       }
+    },
+    {
+      "id": "recap_answered_all_set_restaurant",
+      "about": "From a real call (names changed): the agent recaps 'a table for 2 on December 4th at 8 PM ... Is that all set?', the business answers 'Yes. All set.' then 'Bye bye.'. Booked.",
+      "called_at": "2026-12-02T20:00:00Z",
+      "report": {
+        "outcome": "booked",
+        "business_confirmed": true,
+        "details": {
+          "date": "2026-12-04",
+          "time": "20:00"
+        }
+      },
+      "ended_reason": "assistant-ended-call",
+      "transcript": [
+        [
+          "agent",
+          "Hi. I'm an AI assistant calling on behalf of Alex. This call is transcribed. I'd like to book a table for 2 on December 4th at 7 PM."
+        ],
+        [
+          "business",
+          "Hi. We don't have 7 PM. Does 8 work for you?"
+        ],
+        [
+          "agent",
+          "8 PM works. Thank you. Is the table wheelchair accessible?"
+        ],
+        [
+          "business",
+          "Yeah. It's wheelchair accessible."
+        ],
+        [
+          "agent",
+          "Great. So that's a table for 2 on December 4th at 8 PM, indoor, wheelchair accessible. Is that all set?"
+        ],
+        [
+          "business",
+          "Yes. All set."
+        ],
+        [
+          "agent",
+          "Thank you very much. See you on December 4th at 8 PM. Goodbye."
+        ],
+        [
+          "business",
+          "Bye bye."
+        ]
+      ],
+      "expect": {
+        "outcome": "booked",
+        "spoken": [
+          "calling_name"
+        ],
+        "summary": {
+          "date": "2026-12-04",
+          "time": "20:00"
+        }
+      }
     }
   ]
 }
