@@ -1,7 +1,7 @@
 <!-- slide 1 · layout: 01-cover · header: none -->
 # Voca
 
-It calls for you. It pauses when it's unsure. It never hangs up.
+An AI agent that calls for you, and loops you in for decisions.
 
 NU Launch Labs · Coco, Harper, Steve, Lotto
 
