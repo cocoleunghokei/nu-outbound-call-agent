@@ -21,7 +21,7 @@ The designed version lives as a Claude Slides deck (on Coco's account; ask Coco 
 The page has a slide list on the left (open or close it with **S**). Each new slide needs three things, or `build_page.py` stops with an error:
 
 1. **An HTML file** in `designed/slides/<id>.html`, with `<section id="<id>">` and its speaker notes in `<aside>`.
-2. **Its id in `order`** in `designed/deck.json`, where you want it in the deck. To start a new group in the list (a divider line), add an entry to `sections` with that id as `start`.
+2. **Its id in `order`** in `designed/deck.json`, where you want it in the deck. The list has two groups, set in `navGroups` as the id of each group's first slide: **Talk** (the slides presented on stage, 1 to 4) and **Appendix** (everything after, shown only if asked). A slide added after the last talk slide lands in Appendix; to present a new slide, place it before `pipeline` in `order`.
 3. **A short label in `navLabels`** in `designed/deck.json`: the topic in two or three words, like `"Competitors"`, `"Tech pipeline"` or `"Q&A: Trade-offs"`. Don't use the slide's headline; headlines are claims and read badly as a list. Prefix backup slides with `Q&A:`.
 
 Don't use these as slide ids, because the page's own controls use them: `stage`, `notes`, `bar`, `count`, and anything starting with `nav`.
