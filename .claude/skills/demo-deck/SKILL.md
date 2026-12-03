@@ -59,4 +59,5 @@ The HTML comment and the `> **Notes:**` block are for us. When pasting into Gamm
 - Count words per slide and confirm each is within budget.
 - Confirm every slide's layout was chosen by the user.
 - Commit on a branch with a `docs: ...` title and open a PR (see AGENTS.md).
+- For every new slide in `slides/designed/`, add its id to `order` and a two-to-three-word topic label to `navLabels` in `deck.json` (for example "Competitors", "Q&A: Trade-offs"; never the headline). The build fails without the label. See "Adding a slide to the web page" in `slides/README.md`.
 - Rebuild the shared web page with `python3 slides/build_page.py OUT.html` and offer to publish it to `deck/index.html` on the `gh-pages` branch (see `slides/README.md`).

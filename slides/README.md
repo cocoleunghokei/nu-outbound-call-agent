@@ -16,6 +16,16 @@ That page is built from [designed/](designed/) by `python3 slides/build_page.py 
 
 The designed version lives as a Claude Slides deck (on Coco's account; ask Coco to share the link). Its source is in [designed/](designed/): `deck.json` (slide order, font), `deck.css` (the Further Study look: stone, ember, blue gradients, Hanken Grotesk) and one HTML file per slide with speaker notes in `<aside>`. When you change words in `deck.md`, change the matching slide in `designed/slides/` too, or ask Claude to sync them.
 
+### Adding a slide to the web page
+
+The page has a slide list on the left (open or close it with **S**). Each new slide needs three things, or `build_page.py` stops with an error:
+
+1. **An HTML file** in `designed/slides/<id>.html`, with `<section id="<id>">` and its speaker notes in `<aside>`.
+2. **Its id in `order`** in `designed/deck.json`, where you want it in the deck. To start a new group in the list (a divider line), add an entry to `sections` with that id as `start`.
+3. **A short label in `navLabels`** in `designed/deck.json`: the topic in two or three words, like `"Competitors"`, `"Tech pipeline"` or `"Q&A: Trade-offs"`. Don't use the slide's headline; headlines are claims and read badly as a list. Prefix backup slides with `Q&A:`.
+
+Don't use these as slide ids, because the page's own controls use them: `stage`, `notes`, `bar`, `count`, and anything starting with `nav`.
+
 ## How to build it in Gamma instead
 
 1. Open the **Further Study** template in Gamma and choose *Use template*.
