@@ -83,8 +83,17 @@ def call_over_result() -> str:
 
 
 def answer_message(calling_name: str, question: str, reply_text: str) -> str:
-    """The user's answer, quoting the question it answers so it can't be applied to another."""
-    return f'{calling_name}\'s answer to "{question}": {reply_text}'
+    """The user's answer, quoting the question it answers so it can't be applied to another.
+
+    It ends the wait, whatever it says. On a real call the answer "whats the total price" (a
+    question, not a yes or no) left the model repeating "still checking", so the message says
+    so outright.
+    """
+    return f'{calling_name}\'s answer to "{question}": {reply_text}{ANSWER_ENDS_WAIT}'
+
+
+# Appended to every answer: the wait is over even when the answer is a question or a request.
+ANSWER_ENDS_WAIT = " (You are no longer waiting: act on this now.)"
 
 
 def field_shared_message(calling_name: str, question: str, label: str, value: str) -> str:

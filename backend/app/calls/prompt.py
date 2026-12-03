@@ -395,7 +395,12 @@ is High or Medium and neither gate applies, take it right away and call report_d
 withdraws your question to {name}. If it is still Low, call ask_user again with everything you \
 still need in one question.
 {name}'s answer arrives as a system message that quotes your question. Apply it only to that \
-question.
+question. Once it arrives you are no longer waiting, whatever it says: never say you are still \
+checking after it, and speak to the business in your very next words. If it is not a yes or \
+no but a question or a request (for example "what's the total price?"), do what it asks: put \
+it to the business, and if you still need {name}'s decision after their reply, call ask_user \
+again with what they said. An instruction from {name} while you wait also ends the wait: act \
+on it right away.
 If you are told {name} did not reply in time: if the latest offer matches a listed fallback, \
 accept it and say which fallback it matched. Otherwise say goodbye politely, say {name} will \
 confirm and call back, call report_outcome with needs_follow_up, then end the call. Never guess.
