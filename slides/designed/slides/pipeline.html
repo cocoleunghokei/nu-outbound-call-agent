@@ -24,5 +24,21 @@
 <div><p class="ls-num">5</p><hr class="ls-rule"><p class="ls-text">No reply in 45 s: a fallback you approved, or a polite goodbye</p></div>
 </div>
 </div>
-<aside>Under the hood, one call touches five services. The web app sends the brief to our FastAPI backend, which keeps everything in Supabase. The backend starts the call on Vapi, which handles speech, the language model and the voice, and Vapi dials out through Twilio. The interesting part is the pause. When the agent is unsure it calls a tool, ask_user. Our backend locks the call, saves the ping and answers in under half a second, so the agent can keep the receptionist company: “Thanks for holding.” The ping reaches you through Supabase Realtime and Web Push. Your tap goes back to the agent as a message. If 45 seconds pass, it uses a fallback you approved or ends politely. Exactly one of those wins.</aside>
+<aside>- What happens when you press Start: the web app (React, hosted on Vercel) sends the call brief to our backend, a Python FastAPI service on Railway. The backend saves the call in Supabase (Postgres) and asks Vapi to place it.
+
+- Vapi runs the voice side. Deepgram nova-3 turns the business’s speech into text, the language model (DeepSeek deepseek-flash, temperature 0.2) decides what to say, and Vapi’s “Clara” voice speaks it. Vapi dials out through Twilio, which connects to the ordinary phone network.
+
+- The opening line is not written by the AI. It is a fixed template: “Hi, I’m an AI assistant calling on behalf of {name}. This call is transcribed.” Recording is forced off, and Start is blocked if a detail the opening needs is missing.
+
+- Vapi reports every event to our backend as a webhook. Each one must carry a shared secret header or it is rejected. Transcript lines are stored and pushed to the browser through Supabase Realtime, so you can follow the call live.
+
+- When the agent is unsure, it calls our ask_user tool. In one database transaction the backend locks the call, saves the question, starts a 45-second reply clock and queues the “thanks for holding” lines, then answers Vapi in under half a second. Nothing in that transaction waits on the network, so a crash can’t leave half a question saved.
+
+- The question reaches your open browser tab in about a second through Supabase Realtime. A push notification for a background tab is designed and queued in the database, but its sender isn’t built yet, so today the tab needs to be open.
+
+- Your tap goes to the backend, which passes it to the agent together with the question it answers (“Alex’s answer to ’Thu 4pm?’: ask for Fri”), so it can’t be applied to the wrong question. Typed answers are trimmed and capped at 200 characters.
+
+- If 45 seconds pass with no answer, a background job closes the question and tells the agent there was no reply. The agent may then take only a fallback you listed, and code checks which one; otherwise it ends politely and the call is marked for follow-up. Your tap and the timeout lock the same database row, so exactly one of them counts.
+
+- Sources: backend/app/calls/ (ask.py, reply.py, sweeper.py, assistant.py), backend/app/webhooks/vapi.py, docs/tech-doc-during-call.md.</aside>
 </section>

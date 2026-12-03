@@ -11,17 +11,19 @@
 <div class="point"><h3 class="point-title">Ask more, guess less.</h3><p class="point-text">An extra ping costs a tap. A wrong booking costs a call back.</p></div>
 </div>
 </div>
-<aside>Backup slide, only if a judge asks about our choices.
+<aside>- Model choice: DeepSeek deepseek-flash through Vapi, at temperature 0.2, with its thinking mode off. With thinking on, it paused 3 to 5 seconds before each reply; with it off, about 1 second. On a phone call long pauses make people hang up, so we chose the faster model and added code checks to catch its mistakes. Decision replies took 2.6 s at the median and 2.8 s at the 95th percentile in the Nov 30 test.
 
-Why not a smarter model? On a phone call, silence is the enemy. With the model’s thinking mode on, it paused three to five seconds before answering; with it off, about one. So we chose fast, and made up for it with checks.
+- Code checks the facts: the model was unreliable at comparisons. It counted 3pm as “before 3pm”, noon as “morning”, and dated 83 offers in the wrong year. Now the model writes the offer down as data and Python compares it with your rules. The model handles the conversation; code handles dates, times and money.
 
-Why not let the AI judge the offers? Because it got them wrong. It counted 3pm as “before 3pm”, noon as “morning”, and dated 83 offers in the wrong year. Now it writes the offer down, and plain code compares it with your rules before it may say yes.
+- The cost of the checks: when code refuses an action, the agent tries again, which adds a few seconds of silence. We removed one check, a limit on the length of the agent’s reasons, because it caused most of those retries without protecting anything.
 
-Doesn’t that make it rigid? If you tell it mid-call “4pm is fine too”, that counts. Never for money.
+- Flexibility: the rules come from what you typed before the call. If you change your mind mid-call by typing “4pm is fine too”, the agent can mark its action as covered by that instruction and the rule checks step aside. That never applies to money.
 
-Won’t it ping me too often? Code blocks a ping when the offer already fits your rules, so you’re only asked when it matters.
+- Asking versus guessing: it is set to ask when unsure. An extra question costs you one tap; a wrong booking costs you a phone call to fix it. A separate check stops it asking about an offer that already fits your rules.
 
-What would you do with more time? Test the hold with real receptionists, ship background notifications, and run every test on every change.
+- One server: the job that sends commands to live calls assumes a single backend server, which is what runs on Railway today. Running several servers would need that changed.
 
-Sources: backend/app/calls/assistant.py (model settings), scoring.py and gates.py (the checks), eval run notes from Nov 30 (2.6 s reply time).</aside>
+- What we’d do next: test hold times with real receptionists, build the push sender for background tabs, and run the full test set on every change instead of targeted re-runs.
+
+- Sources: backend/app/calls/assistant.py (model settings), scoring.py and gates.py (the checks), backend/app/calls/outbox.py (one server), eval run notes from Nov 30.</aside>
 </section>

@@ -1,6 +1,6 @@
 # Demo deck
 
-Seven slides, plus three backup slides (8 to 10) for judges' questions on the pause and the evals; the live demo happens in the app. Edit [deck.md](deck.md) together through normal PRs; the layouts are in [templates/](templates/README.md).
+Seven slides, plus four backup slides (8 to 11) for judges' questions on how it decides, the pause, the evals and the trade-offs; the live demo happens in the app. Edit [deck.md](deck.md) together through normal PRs; the layouts are in [templates/](templates/README.md).
 
 ## How to edit
 

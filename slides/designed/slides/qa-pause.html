@@ -10,23 +10,23 @@
 <div class="stat"><p class="stat-num">5 s</p><p class="stat-text">Said “let me check” but never asked? We ask for it.</p></div>
 </div>
 <p class="source">Paused calls offer a call-back after 2 minutes.</p>
-<aside>Backup slide, only if a judge asks about the pause.
+<aside>- The first half second: when the agent calls ask_user, the backend opens one database transaction, locks the call, saves the question, starts a 45-second reply clock, queues the notification and the hold lines, and commits. Then it answers Vapi. Nothing in that transaction waits on the network, so it finishes well under 0.5 s and a crash can’t leave half a question saved.
 
-What happens when it’s unsure? It calls our ask_user tool. In one step, our server saves the question, starts your 45-second clock and lines up the “thanks for holding” lines, then answers in under half a second. If they push: nothing slow happens inside that step, and it all saves or none of it does, so a crash can’t leave half a question.
+- Keeping the business on the line: the agent says it is checking, and the backend then sends a fixed “Thanks for holding, still checking with Alex” line every 15 seconds through Vapi’s control channel. Each line is sent once and skipped if you have already replied. Vapi’s silence timeout is set to 60 seconds so the call isn’t dropped while it waits.
 
-What if I tap just as time runs out? Only one counts. Your tap and the timeout both lock the same record and check the clock; whichever gets there first wins, and the other is told “too late”. The agent never hears two answers.
+- Tap versus timeout: your reply and the background job that enforces the 45 seconds both lock the same database row and compare the deadline with the database clock after taking the lock. Whichever gets the lock first wins; the other is told the question is closed, and your card shows “too late”. The agent never receives two answers.
 
-What if it says “let me check” and never asks? That happened on a real call. Now, after 5 seconds of silence, the server asks you itself and quotes what the business said.
+- One question at a time: if the business changes its offer while you’re deciding, the new question replaces the old one on your screen, and the old one is marked as replaced.
 
-What if the business changes its offer while I decide? The new question replaces the old one. You only ever see one.
+- The stall check: on a real call, the agent said it would check with the user but never called ask_user, the line went quiet and the call dropped 40 seconds later. Now a background job looks for an agent line that says it is checking, with no question opened and 5 seconds of silence after it, and opens the question itself, quoting what the business last said.
 
-What if I never answer? It may only take a fallback you already listed, and code checks which one. Otherwise it ends politely and marks the call for follow-up.
+- No reply in time: the agent is told there was no reply. It may take only a fallback from your list, and code checks that it names which one and that the offer fits it. Otherwise it ends the call politely and the call is marked for follow-up.
 
-Will a receptionist really hold that long? Honestly, that’s our biggest untested risk. That’s why it says “thanks for holding” every 15 seconds and offers a call-back after 2 minutes.
+- Pause: if you press Pause, the agent says a fixed hold line and goes silent 0.7 s after it stops speaking, 4 s at most, so it never cuts itself off. The reply clock freezes while paused. After 2 minutes paused, it offers a call-back and ends the call.
 
-How does the ping reach me? A live card in the open tab, in about a second. Notifications for a background tab are designed but not shipped yet.
+- Private details: a detail you marked “ask me first” is never put in the AI’s instructions. When the business asks for it, the server writes the question itself with fixed Share and Don’t share buttons, and a typed answer can’t release the value.
 
-Could the business trick it into sharing private details? Anything you marked “ask me first” is never given to the AI. The server asks you with fixed Share and Don’t share buttons.
+- Not done yet: the push notification for a background tab (the in-tab card works; the sender isn’t built), and a test with real receptionists of how long they will hold.
 
-Sources: backend/app/calls/ask.py, reply.py, sweeper.py, stall.py, docs/tech-doc-during-call.md.</aside>
+- Sources: backend/app/calls/ask.py, reply.py, sweeper.py, stall.py, commands.py, docs/tech-doc-during-call.md.</aside>
 </section>

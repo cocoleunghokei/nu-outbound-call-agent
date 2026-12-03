@@ -9,5 +9,15 @@
 <div><p class="col-num">03</p><hr class="col-rule"><h3 class="col-title">Your own number</h3><p class="col-text">Calls show up as you, not us.</p></div>
 </div>
 <p class="try">Try it: nu-outbound-call-agent-frontend.vercel.app</p>
-<aside>That was one call. Next, three things. Calendar: it reads your schedule, so it can say “you have class then” before accepting. Voice takeover: for the moments you want to step in yourself. And caller ID from your own number, so businesses recognise you. Thanks. We’re Voca, and we’d love your questions.</aside>
+<aside>- These three are planned, not built. They are the stretch (P1) items in docs/requirements.md.
+
+- Calendar (PC-9): connect Google Calendar with read-only access. Before the call, your free slots would fill in the time rules for you. During the call, an offered time that clashes with your calendar would count as a broken rule, so the agent would ask you (“They offered Tue 2pm, and you have class then”).
+
+- Voice takeover (DC-12): you would join the live call from your laptop microphone and the agent would go silent until you hand it back. It is the hardest of the three, and we still need to confirm Vapi supports joining a live call this way.
+
+- Your own number: calls would show your number as caller ID instead of ours, so businesses recognise you. The number would need to be verified with Twilio before it could be used.
+
+- Also next, from our own testing: build the push sender for background tabs, test with real receptionists how long they will hold, and run the full test set after every change rather than only the cases a fix touched.
+
+- Sources: docs/requirements.md (PC-9, DC-12, the stretch row).</aside>
 </section>
