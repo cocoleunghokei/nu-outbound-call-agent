@@ -53,7 +53,10 @@ body.nav-closed #nav { transform: translateX(-100%); }
   padding: 14px 12px 10px 18px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase;
   color: rgba(244, 238, 230, 0.6); }
 #nav-list { flex: 1; overflow-y: auto; margin: 0; padding: 0 8px 12px; list-style: none; }
-#nav-list li.group { margin-top: 10px; padding-top: 10px;
+#nav-list li.group-head { padding: 14px 10px 6px; font-size: 11px; letter-spacing: 1px;
+  text-transform: uppercase; color: rgba(244, 238, 230, 0.5); }
+#nav-list li.group-head + li { margin-top: 0; }
+#nav-list li.group-head:not(:first-child) { margin-top: 10px;
   border-top: 1px solid rgba(244, 238, 230, 0.14); }
 #nav-list button { display: flex; gap: 12px; width: 100%; padding: 8px 10px; border: 0;
   border-radius: 6px; font: inherit; line-height: 1.3; text-align: left; color: inherit;
@@ -80,8 +83,13 @@ const NAV_W = 260;
 const navItems = slides.map((el, k) => {
   const head = el.querySelector('.hdr-r, .title, .cover-name, h1, h2');
   const label = (el.dataset.nav || (head ? head.textContent : el.id)).trim().replace(/\\s+/g, ' ');
+  if (el.dataset.group) {
+    const head = document.createElement('li');
+    head.className = 'group-head';
+    head.textContent = el.dataset.group;
+    navList.appendChild(head);
+  }
   const li = document.createElement('li');
-  if (k > 0 && el.dataset.groupStart !== undefined) li.className = 'group';
   const b = document.createElement('button');
   b.type = 'button';
   b.innerHTML = '<span class="num"></span><span class="label"></span>';
@@ -162,15 +170,15 @@ VIEWER_IDS = frozenset(
 )
 
 
-def _tag_section(section_html: str, *, group_start: bool, nav_label: str | None) -> str:
+def _tag_section(section_html: str, *, group: str | None, nav_label: str | None) -> str:
     """Add viewer attributes to a slide's opening <section>.
 
-    ``data-group-start`` marks the first slide of a deck.json section (a divider in the slide
-    list); ``data-nav`` is its short name in that list (deck.json ``navLabels``).
+    ``data-group`` names the slide-list group this slide starts (deck.json ``navGroups``, such
+    as "Talk" or "Appendix"); ``data-nav`` is its short name in that list (``navLabels``).
     """
     attrs = ""
-    if group_start:
-        attrs += "data-group-start "
+    if group:
+        attrs += f'data-group="{html.escape(group)}" '
     if nav_label:
         attrs += f'data-nav="{html.escape(nav_label)}" '
     return section_html.replace("<section ", f"<section {attrs}", 1)
@@ -187,7 +195,7 @@ def build() -> str:
         f'<link rel="stylesheet" href="{html.escape(face["href"])}">\n'
         for face in deck.get("faces", {}).values()
     )
-    starts = {sec["start"] for sec in deck.get("sections", {}).values()}
+    groups = deck.get("navGroups", {})
     labels = deck.get("navLabels", {})
     unlabelled = [sid for sid in deck["order"] if not labels.get(sid)]
     if unlabelled:
@@ -197,7 +205,7 @@ def build() -> str:
     sections = "\n".join(
         _tag_section(
             (HERE / "slides" / f"{sid}.html").read_text(encoding="utf-8"),
-            group_start=sid in starts,
+            group=groups.get(sid),
             nav_label=labels.get(sid),
         )
         for sid in deck["order"]
