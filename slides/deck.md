@@ -165,7 +165,7 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 
 **Checks with you, doesn't guess.** One counter-offer, then it checks with you.
 
-**Reports only what was said.** The date you asked for, a staff name they said.
+**Reports only what was said.** Every date and name in your summary must match the call or your request. "Booked" needs the business's own words.
 
 > **Notes:**
 >
@@ -181,11 +181,13 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 >   - Checks with you, doesn't guess: (7) it tries a second counter-offer before asking you; (8) it counters an offer that already fits; (9) it asks you about an offer that already fits; (10) it ends with "needs follow-up" without having asked you.
 >   - Reports only what was said: (11) the date is not the day you asked for or one the business named; (12) the staff name is one the business never said.
 >
+> - After the call, a separate check decides the outcome you see. A call is marked "Booked" only if the business's own words back it up: a confirmation number, or the agreed date and time said together. A question ("7:30?") or a line with a refusal in it doesn't count. When in doubt, it's marked "Needs follow-up".
+>
 > - Your word changes things: a yes to a question, or a typed instruction like "4pm is fine too", lets the rule checks step aside. A typed instruction never unlocks money.
 >
 > - Separately, details you marked "ask me first" are never given to the AI at all, so it can't say them by mistake.
 >
-> - Sources: backend/app/calls/gates.py, decisions.py, scoring.py; backend/evals/incall/notes/ISSUES.md.
+> - Sources: backend/app/calls/gates.py, decisions.py, scoring.py, backend/app/postcall/decide.py; backend/evals/incall/notes/ISSUES.md.
 
 ---
 

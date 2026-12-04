@@ -9,7 +9,7 @@
 <div class="point"><h3 class="point-title">Fits your rules</h3><p class="point-text">Meets every rule you typed, or a fallback it names. Nothing missing.</p></div>
 <div class="point"><h3 class="point-title">Needs your OK</h3><p class="point-text">Money, never-agree items and anything new go to you.</p></div>
 <div class="point"><h3 class="point-title">Checks with you, doesn’t guess</h3><p class="point-text">One counter-offer, then it checks with you.</p></div>
-<div class="point"><h3 class="point-title">Reports only what was said</h3><p class="point-text">The date you asked for, a staff name they said.</p></div>
+<div class="point"><h3 class="point-title">Reports only what was said</h3><p class="point-text">Every date and name in your summary must match the call or your request. “Booked” needs the business’s own words.</p></div>
 </div>
 </div>
 <aside>- What the slide says: the AI does the talking, but every decision it makes (accept, counter-offer, ask you, end the call) goes through plain code first. If a check fails, the decision doesn’t count and the AI is told what to do instead. That costs a few seconds of silence.
@@ -24,9 +24,11 @@
   - Checks with you, doesn’t guess: (7) it tries a second counter-offer before asking you; (8) it counters an offer that already fits; (9) it asks you about an offer that already fits; (10) it ends with “needs follow-up” without having asked you.
   - Reports only what was said: (11) the date is not the day you asked for or one the business named; (12) the staff name is one the business never said.
 
+- After the call, a separate check decides the outcome you see. A call is marked “Booked” only if the business’s own words back it up: a confirmation number, or the agreed date and time said together. A question (“7:30?”) or a line with a refusal in it doesn’t count. When in doubt, it’s marked “Needs follow-up”.
+
 - Your word changes things: a yes to a question, or a typed instruction like “4pm is fine too”, lets the rule checks step aside. A typed instruction never unlocks money.
 
 - Separately, details you marked “ask me first” are never given to the AI at all, so it can’t say them by mistake.
 
-- Sources: backend/app/calls/gates.py, decisions.py, scoring.py; backend/evals/incall/notes/ISSUES.md.</aside>
+- Sources: backend/app/calls/gates.py, decisions.py, scoring.py, backend/app/postcall/decide.py; backend/evals/incall/notes/ISSUES.md.</aside>
 </section>
