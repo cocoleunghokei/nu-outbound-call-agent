@@ -3,19 +3,12 @@
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">How we test it</p>
 <h2 class="title">We test the real agent, without a phone.</h2>
-<div class="timeline">
-<hr class="tl-line">
-<x-shape kind="ellipse" class="tl-dot" style="left:156px; top:311px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot" style="left:489px; top:311px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot key" style="left:814px; top:303px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot key" style="left:1147px; top:303px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot" style="left:1488px; top:311px"></x-shape>
-<div class="step" style="left:6px; top:60px; --i:0"><p class="step-num">01</p><h3 class="step-title">Real brief and prompt</h3><p class="step-text">Built by the code a real call uses.</p></div>
-<div class="step" style="left:339px; top:362px; --i:1"><p class="step-num">02</p><h3 class="step-title">A scripted business</h3><p class="step-text">71 situations, each played 3 times.</p></div>
-<div class="step" style="left:665px; top:60px; --i:2"><p class="step-num">03</p><h3 class="step-title key">Code checks the facts</h3><p class="step-text">Right action, right date, no rule broken?</p></div>
-<div class="step" style="left:998px; top:362px; --i:3"><p class="step-num">04</p><h3 class="step-title key">Claude reads the rest</h3><p class="step-text">Each run graded against what we expected.</p></div>
-<div class="step" style="left:1338px; top:60px; --i:4"><p class="step-num">05</p><h3 class="step-title">Fix, then test again</h3><p class="step-text">Every fix written down. Scores on a public page.</p></div>
-</div>
+<ul class="bullets">
+<li style="--i:0">Real calls are slow to repeat, so we built a test runner: a scripted business talks to the real agent, set up by the same code a live call uses.</li>
+<li style="--i:1">The AI answers differently each time, so each of 71 situations runs 3 times. Code checks the facts; Claude grades the rest against answers we wrote beforehand.</li>
+<li style="--i:2">Two full runs on Nov 18 kept every safety rule in 91.7%, then 96.6% of runs. Re-runs of the fixed situations on Nov 30 passed 100%.</li>
+<li style="--i:3">Still failing sometimes: calling a deposit a fee you ruled out, and taking about 3 s to speak after your reply, against a 2 s target.</li>
+</ul>
 <aside>- What a test is: no phone call. The test runner builds the brief and the agent’s instructions with the same code a live call uses, sends the model a scripted conversation (the business’s lines plus system messages such as your reply or a timeout), and records what the model says and which tools it calls with which arguments. The model’s earlier replies are fed back as it gave them, so an early mistake carries forward as it would on a real call.
 
 - Size: 71 situations, covering offers, timeouts, money, private details, instructions from the user and attempts to trick the agent. Each runs 3 times with identical input at the live temperature (0.2), because answers vary. Three runs reliably catch a failure that happens about 1 time in 3, not 1 in 50.

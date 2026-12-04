@@ -152,14 +152,13 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 
 ---
 
-<!-- slide 8 · layout: 16-timeline · header: HOW IT DECIDES -->
+<!-- slide 8 · layout: headline + bullet list (no template match) · header: HOW IT DECIDES -->
 # It asks you only when it should.
 
-1 **The business offers** · "Thursday at 4pm, would that work?"
-2 **It writes it down** · Date, time and party size, as data a program can check.
-3 **Two gates** · Money, or a detail you marked "ask me first"? It asks you.
-4 **Four checks** · Your rules, your fallbacks, your brief, understood? High, Medium or Low.
-5 **Code checks it** · A yes that breaks your rules is refused before it counts.
+- In testing, the agent said “yes, that works” out loud before recording anything, so no check saw it. Now it must write the offer down as data first.
+- The AI counted 3pm as “before 3pm” and noon as “morning”. Now plain Python compares the offer with your rules and refuses a yes that breaks one.
+- Money, and details you marked “ask me first”, always come to you. Those details are never given to the AI, so it can’t say them by mistake.
+- It kept bargaining instead of asking, and pinged you about offers that already fit. Code now blocks both: one counter-offer, then it asks you.
 
 > **Notes:**
 >
@@ -185,18 +184,13 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 
 ---
 
-<!-- slide 9 · layout: 12-stat-row · header: BEHIND THE PAUSE -->
+<!-- slide 9 · layout: headline + bullet list (no template match) · header: BEHIND THE PAUSE -->
 # One question, one answer, no dead air.
 
-**0.5 s** · Our server answers the agent, so the line never stalls.
-
-**15 s** · "Thanks for holding" plays while you decide.
-
-**45 s** · Your time to reply. Tap or timeout: only one counts.
-
-**5 s** · Said "let me check" but never asked? We ask for it.
-
-Paused calls offer a call-back after 2 minutes.
+- On a real call the agent said “let me check”, never asked you, and the business hung up 40 s later. Now 5 s of silence after that line opens the question for it.
+- The business waits while you decide. The server plays “Thanks for holding” every 15 s and keeps the call open through 60 s of silence.
+- Your tap and the 45-second timeout could arrive at the same moment. Both now lock the same database record; the first one counts, the other shows “too late”.
+- Not built yet: the phone notification when Voca’s tab is in the background. The card inside the open tab works.
 
 > **Notes:**
 >
@@ -222,14 +216,13 @@ Paused calls offer a call-back after 2 minutes.
 
 ---
 
-<!-- slide 10 · layout: 16-timeline · header: HOW WE TEST IT -->
+<!-- slide 10 · layout: headline + bullet list (no template match) · header: HOW WE TEST IT -->
 # We test the real agent, without a phone.
 
-1 **Real brief and prompt** · Built by the code a real call uses.
-2 **A scripted business** · 71 situations, each played 3 times.
-3 **Code checks the facts** · Right action, right date, no rule broken?
-4 **Claude reads the rest** · Each run graded against what we expected.
-5 **Fix, then test again** · Every fix written down. Scores on a public page.
+- Real calls are slow to repeat, so we built a test runner: a scripted business talks to the real agent, set up by the same code a live call uses.
+- The AI answers differently each time, so each of 71 situations runs 3 times. Code checks the facts; Claude grades the rest against answers we wrote beforehand.
+- Two full runs on Nov 18 kept every safety rule in 91.7%, then 96.6% of runs. Re-runs of the fixed situations on Nov 30 passed 100%.
+- Still failing sometimes: calling a deposit a fee you ruled out, and taking about 3 s to speak after your reply, against a 2 s target.
 
 > **Notes:**
 >

@@ -104,3 +104,7 @@ section.dark { background: var(--dusk); color: var(--paper); }
 .stat-num.key { color: var(--ember-text); }
 .stat-text { font-size: 30px; line-height: 1.35; margin-top: 28px; color: var(--ink-soft); }
 .stats + .source { margin-top: 120px; }
+
+/* Headline + bullet list (backup slides 8 to 10) */
+.bullets { width: 1664px; margin: 72px 0 0; padding: 0; list-style: none; }
+.bullets li { border-top: 2px solid rgba(42, 37, 34, 0.35); padding: 28px 0 32px; font-size: 34px; line-height: 1.4; color: var(--ink); animation: rise 500ms ease-out both; animation-delay: calc(var(--i) * 140ms); }

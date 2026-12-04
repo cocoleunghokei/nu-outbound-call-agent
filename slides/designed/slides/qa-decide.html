@@ -3,19 +3,12 @@
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">How it decides</p>
 <h2 class="title">It asks you only when it should.</h2>
-<div class="timeline">
-<hr class="tl-line">
-<x-shape kind="ellipse" class="tl-dot" style="left:156px; top:311px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot" style="left:489px; top:311px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot key" style="left:814px; top:303px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot key" style="left:1147px; top:303px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot" style="left:1488px; top:311px"></x-shape>
-<div class="step" style="left:6px; top:60px; --i:0"><p class="step-num">01</p><h3 class="step-title">The business offers</h3><p class="step-text">“Thursday at 4pm, would that work?”</p></div>
-<div class="step" style="left:339px; top:362px; --i:1"><p class="step-num">02</p><h3 class="step-title">It writes it down</h3><p class="step-text">Date, time and party size, as data a program can check.</p></div>
-<div class="step" style="left:647px; top:60px; width:370px; --i:2"><p class="step-num">03</p><h3 class="step-title key">Two gates</h3><p class="step-text">Money, or a detail you marked “ask me first”? It asks you.</p></div>
-<div class="step" style="left:965px; top:362px; width:400px; --i:3"><p class="step-num">04</p><h3 class="step-title key">Four checks</h3><p class="step-text">Your rules, your fallbacks, your brief, understood? High, Medium or Low.</p></div>
-<div class="step" style="left:1338px; top:60px; --i:4"><p class="step-num">05</p><h3 class="step-title">Code checks it</h3><p class="step-text">A yes that breaks your rules is refused before it counts.</p></div>
-</div>
+<ul class="bullets">
+<li style="--i:0">In testing, the agent said “yes, that works” out loud before recording anything, so no check saw it. Now it must write the offer down as data first.</li>
+<li style="--i:1">The AI counted 3pm as “before 3pm” and noon as “morning”. Now plain Python compares the offer with your rules and refuses a yes that breaks one.</li>
+<li style="--i:2">Money, and details you marked “ask me first”, always come to you. Those details are never given to the AI, so it can’t say them by mistake.</li>
+<li style="--i:3">It kept bargaining instead of asking, and pinged you about offers that already fit. Code now blocks both: one counter-offer, then it asks you.</li>
+</ul>
 <aside>- Why it matters: the agent should ask you only when it actually needs you. If it asked about everything it would be no use while you’re in a lecture; if it asked about nothing it would book things you’d never agree to.
 
 - Step 1, it writes the offer down: before saying anything back, the agent calls a tool that records the offer as data (date, time, party size, person). This “tool first, words second” rule exists because a spoken yes used to reach the business without any check.
