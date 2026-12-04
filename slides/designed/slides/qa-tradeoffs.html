@@ -13,7 +13,17 @@
 </div>
 <aside>- Model choice: DeepSeek deepseek-flash through Vapi, at temperature 0.2, with its thinking mode off. With thinking on, it paused 3 to 5 seconds before each reply; with it off, about 1 second. On a phone call long pauses make people hang up, so we chose the faster model and added code checks to catch its mistakes. Decision replies took 2.6 s at the median and 2.8 s at the 95th percentile in the Nov 30 test.
 
-- Code checks the facts: the model was unreliable at comparisons. It counted 3pm as “before 3pm”, noon as “morning”, and dated 83 offers in the wrong year. Now the model writes the offer down as data and Python compares it with your rules. The model handles the conversation; code handles dates, times and money.
+- Code checks the facts: the model was unreliable at comparisons; it counted 3pm as “before 3pm”. Now it writes each offer down as data, and before any decision counts, plain code checks it on these points:
+  - Your rules: the offer must meet every rule you typed. A fallback only counts if the agent names which of yours it is and the offer really fits it.
+  - Missing details: no booking on an offer that leaves out something your rules need, such as the time.
+  - Money: no yes once the business mentions a deposit, fee or card hold, unless you approved it.
+  - Never-agree items: for something like “no nuts”, the business must clearly say the offer isn’t that. A plain “yes” isn’t enough.
+  - Something new: if the business offers something your brief doesn’t cover, it goes to you.
+  - Bargaining: one counter-offer, then it asks you. No counter-offer when the offer already fits.
+  - Needless questions: it can’t ask you about an offer that already fits.
+  - Giving up: it can’t end with “needs follow-up” before it has asked you.
+  - The final report: the date must be the day you asked for, and the staff name must be one the business actually said.
+  - The model handles the conversation; code makes these checks.
 
 - The cost of the checks: when code refuses an action, the agent tries again, which adds a few seconds of silence. We removed one check, a limit on the length of the agent’s reasons, because it caused most of those retries without protecting anything.
 
