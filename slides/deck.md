@@ -132,7 +132,7 @@ Times it happened in our test calls, before → after the fix. Test runs Nov 18�
 
 02 **Take over by voice** · Jump into the call from your laptop mic when you want to.
 
-03 **Your own number** · Calls show up as you, not us.
+03 **Your people and places** · Save your doctor, art studio or usual restaurant once. Every call starts knowing them.
 
 Try it: nu-outbound-call-agent-frontend.vercel.app
 
@@ -144,11 +144,13 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 >
 > - Voice takeover (DC-12): you would join the live call from your laptop microphone and the agent would go silent until you hand it back. It is the hardest of the three, and we still need to confirm Vapi supports joining a live call this way.
 >
-> - Your own number: calls would show your number as caller ID instead of ours, so businesses recognise you. The number would need to be verified with Twilio before it could be used.
+> - Your people and places (extends ON-4, the extended profile): save the people and places you call often, such as your doctor (name, office, phone), your art studio or your usual restaurant, with details like dietary needs, party size and insurance. Each detail gets the same Share freely or Ask me first setting as the rest of your profile. To start a call you would pick "my doctor" instead of typing it all again.
+>
+> - Also later: your own number as caller ID, so businesses recognise you. It would need to be verified with Twilio first.
 >
 > - Also next, from our own testing: build the push sender for background tabs, test with real receptionists how long they will hold, and run the full test set after every change rather than only the cases a fix touched.
 >
-> - Sources: docs/requirements.md (PC-9, DC-12, the stretch row).
+> - Sources: docs/requirements.md (PC-9, DC-12, ON-4, the stretch row).
 
 ---
 
@@ -161,9 +163,9 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 
 **Needs your OK.** Money, never-agree items and anything new go to you.
 
-**Asks, doesn't guess.** One counter-offer, then it asks. No pointless questions.
+**Checks with you, doesn't guess.** One counter-offer, then it checks with you.
 
-**Reports only what was said.** The date you asked for, a staff name they said.
+**Reports only what was said.** Every date and name in your summary must match the call or your request. "Booked" needs the business's own words.
 
 > **Notes:**
 >
@@ -176,14 +178,16 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 > - The 12 checks, in the four groups on the slide. Each one stops the decision when:
 >   - Fits your rules: (1) the offer breaks a rule you typed; (2) it takes a fallback without naming which one, or the offer doesn't fit it; (3) the offer leaves out something your rules need, such as the time.
 >   - Needs your OK: (4) the business mentioned a deposit, fee or card hold and you haven't said yes; (5) for a never-agree item like "no nuts", the business hasn't clearly said the offer isn't that; (6) the business offered something your brief doesn't cover.
->   - Asks, doesn't guess: (7) it tries a second counter-offer before asking you; (8) it counters an offer that already fits; (9) it asks you about an offer that already fits; (10) it ends with "needs follow-up" without having asked you.
+>   - Checks with you, doesn't guess: (7) it tries a second counter-offer before asking you; (8) it counters an offer that already fits; (9) it asks you about an offer that already fits; (10) it ends with "needs follow-up" without having asked you.
 >   - Reports only what was said: (11) the date is not the day you asked for or one the business named; (12) the staff name is one the business never said.
+>
+> - After the call, a separate check decides the outcome you see. A call is marked "Booked" only if the business's own words back it up: a confirmation number, or the agreed date and time said together. A question ("7:30?") or a line with a refusal in it doesn't count. When in doubt, it's marked "Needs follow-up".
 >
 > - Your word changes things: a yes to a question, or a typed instruction like "4pm is fine too", lets the rule checks step aside. A typed instruction never unlocks money.
 >
 > - Separately, details you marked "ask me first" are never given to the AI at all, so it can't say them by mistake.
 >
-> - Sources: backend/app/calls/gates.py, decisions.py, scoring.py; backend/evals/incall/notes/ISSUES.md.
+> - Sources: backend/app/calls/gates.py, decisions.py, scoring.py, backend/app/postcall/decide.py; backend/evals/incall/notes/ISSUES.md.
 
 ---
 
@@ -205,8 +209,6 @@ Paused calls offer a call-back after 2 minutes.
 > - When the agent needs you, our server saves the question and replies in under half a second, so the call doesn't stall.
 >
 > - The business is left waiting while you decide. We play "Thanks for holding" every 15 seconds and keep the line open through a minute of silence.
->
-> - On a real call, the agent said "let me check" but never asked you. The line went quiet and the business hung up 40 seconds later. Now, if it says that and 5 seconds pass with no question, we ask you ourselves.
 >
 > - Your tap and the 45-second timeout could land at the same moment. Now only the first one counts; the other shows "too late".
 >
