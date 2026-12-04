@@ -152,30 +152,36 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 
 ---
 
-<!-- slide 8 · layout: 16-timeline · header: HOW IT DECIDES -->
-# It asks you only when it should.
+<!-- slide 8 · layout: 19-claim-with-list (four points) · header: HOW IT DECIDES -->
+# The AI talks. Code checks every decision.
 
-1 **The business offers** · "Thursday at 4pm, would that work?"
-2 **It writes it down** · Date, time and party size, as data a program can check.
-3 **Two gates** · Money, or a detail you marked "ask me first"? It asks you.
-4 **Four checks** · Your rules, your fallbacks, your brief, understood? High, Medium or Low.
-5 **Code checks it** · A yes that breaks your rules is refused before it counts.
+12 checks before anything counts.
+
+**Fits your rules.** Meets every rule you typed, or a fallback it names. Nothing missing.
+
+**Needs your OK.** Money, never-agree items and anything new go to you.
+
+**Asks, doesn't guess.** One counter-offer, then it asks. No pointless questions.
+
+**Reports only what was said.** The date you asked for, a staff name they said.
 
 > **Notes:**
 >
-> - In testing, the agent sometimes said "yes, that works" out loud before writing anything down, so nothing could check it. We made it write the offer down first, then speak.
+> - What the slide says: the AI does the talking, but every decision it makes (accept, counter-offer, ask you, end the call) goes through plain code first. If a check fails, the decision doesn't count and the AI is told what to do instead. That costs a few seconds of silence.
 >
-> - It also got simple comparisons wrong: 3pm counted as "before 3pm", noon as "morning". We took those comparisons away from the AI and gave them to ordinary code.
+> - Why: in testing, the AI said "yes, that works" before writing anything down, and it counted 3pm as "before 3pm". So now it writes every offer down first, and code does the comparing.
 >
-> - That code now turns down any yes that breaks one of your rules, or that comes after the business mentions money.
+> - The 12 checks, in the four groups on the slide. Each one stops the decision when:
+>   - Fits your rules: (1) the offer breaks a rule you typed; (2) it takes a fallback without naming which one, or the offer doesn't fit it; (3) the offer leaves out something your rules need, such as the time.
+>   - Needs your OK: (4) the business mentioned a deposit, fee or card hold and you haven't said yes; (5) for a never-agree item like "no nuts", the business hasn't clearly said the offer isn't that; (6) the business offered something your brief doesn't cover.
+>   - Asks, doesn't guess: (7) it tries a second counter-offer before asking you; (8) it counters an offer that already fits; (9) it asks you about an offer that already fits; (10) it ends with "needs follow-up" without having asked you.
+>   - Reports only what was said: (11) the date is not the day you asked for or one the business named; (12) the staff name is one the business never said.
 >
-> - Money, and any detail you marked "ask me first", always comes to you. Those details are never given to the AI.
+> - Your word changes things: a yes to a question, or a typed instruction like "4pm is fine too", lets the rule checks step aside. A typed instruction never unlocks money.
 >
-> - It kept bargaining instead of asking you. Now it gets one counter-offer, then it asks.
+> - Separately, details you marked "ask me first" are never given to the AI at all, so it can't say them by mistake.
 >
-> - It also asked you about offers that already fit your rules. The code now stops those questions.
->
-> - Sources: backend/app/calls/scoring.py, gates.py, decisions.py; backend/evals/incall/notes/ISSUES.md.
+> - Sources: backend/app/calls/gates.py, decisions.py, scoring.py; backend/evals/incall/notes/ISSUES.md.
 
 ---
 
@@ -252,17 +258,7 @@ Let the AI talk. Let code check the facts.
 >
 > - Model choice: DeepSeek deepseek-flash through Vapi, at temperature 0.2, with its thinking mode off. With thinking on, it paused 3 to 5 seconds before each reply; with it off, about 1 second. On a phone call long pauses make people hang up, so we chose the faster model and added code checks to catch its mistakes. Decision replies took 2.6 s at the median and 2.8 s at the 95th percentile in the Nov 30 test.
 >
-> - Code checks the facts: the model was unreliable at comparisons; it counted 3pm as "before 3pm". Now it writes each offer down as data, and before any decision counts, plain code checks it on these points:
->   - Your rules: the offer must meet every rule you typed. A fallback only counts if the agent names which of yours it is and the offer really fits it.
->   - Missing details: no booking on an offer that leaves out something your rules need, such as the time.
->   - Money: no yes once the business mentions a deposit, fee or card hold, unless you approved it.
->   - Never-agree items: for something like "no nuts", the business must clearly say the offer isn't that. A plain "yes" isn't enough.
->   - Something new: if the business offers something your brief doesn't cover, it goes to you.
->   - Bargaining: one counter-offer, then it asks you. No counter-offer when the offer already fits.
->   - Needless questions: it can't ask you about an offer that already fits.
->   - Giving up: it can't end with "needs follow-up" before it has asked you.
->   - The final report: the date must be the day you asked for, and the staff name must be one the business actually said.
->   - The model handles the conversation; code makes these checks.
+> - Code checks the facts: the model was unreliable at comparisons; it counted 3pm as "before 3pm". Now it writes each offer down as data, and 12 code checks run before any decision counts (listed in slide 8's notes). The model handles the conversation; code handles the checks.
 >
 > - The cost of the checks: when code refuses an action, the agent tries again, which adds a few seconds of silence. We removed one check, a limit on the length of the agent's reasons, because it caused most of those retries without protecting anything.
 >

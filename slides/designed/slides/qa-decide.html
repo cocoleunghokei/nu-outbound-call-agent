@@ -2,31 +2,29 @@
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="qdblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#DCD5CB"/><g filter="url(#qdblur)"><circle cx="120" cy="40" r="380" fill="#E3A587" opacity="0.75"/><circle cx="1500" cy="980" r="440" fill="#B8C7D6" opacity="0.7"/></g></svg>
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">How it decides</p>
-<h2 class="title">It asks you only when it should.</h2>
-<div class="timeline">
-<hr class="tl-line">
-<x-shape kind="ellipse" class="tl-dot" style="left:156px; top:311px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot" style="left:489px; top:311px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot key" style="left:814px; top:303px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot key" style="left:1147px; top:303px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot" style="left:1488px; top:311px"></x-shape>
-<div class="step" style="left:6px; top:60px; --i:0"><p class="step-num">01</p><h3 class="step-title">The business offers</h3><p class="step-text">“Thursday at 4pm, would that work?”</p></div>
-<div class="step" style="left:339px; top:362px; --i:1"><p class="step-num">02</p><h3 class="step-title">It writes it down</h3><p class="step-text">Date, time and party size, as data a program can check.</p></div>
-<div class="step" style="left:647px; top:60px; width:370px; --i:2"><p class="step-num">03</p><h3 class="step-title key">Two gates</h3><p class="step-text">Money, or a detail you marked “ask me first”? It asks you.</p></div>
-<div class="step" style="left:965px; top:362px; width:400px; --i:3"><p class="step-num">04</p><h3 class="step-title key">Four checks</h3><p class="step-text">Your rules, your fallbacks, your brief, understood? High, Medium or Low.</p></div>
-<div class="step" style="left:1338px; top:60px; --i:4"><p class="step-num">05</p><h3 class="step-title">Code checks it</h3><p class="step-text">A yes that breaks your rules is refused before it counts.</p></div>
+<h2 class="title">The AI talks. Code checks every decision.</h2>
+<div class="split">
+<p class="claim">12 checks before anything counts.</p>
+<div class="points four">
+<div class="point"><h3 class="point-title">Fits your rules</h3><p class="point-text">Meets every rule you typed, or a fallback it names. Nothing missing.</p></div>
+<div class="point"><h3 class="point-title">Needs your OK</h3><p class="point-text">Money, never-agree items and anything new go to you.</p></div>
+<div class="point"><h3 class="point-title">Asks, doesn’t guess</h3><p class="point-text">One counter-offer, then it asks. No pointless questions.</p></div>
+<div class="point"><h3 class="point-title">Reports only what was said</h3><p class="point-text">The date you asked for, a staff name they said.</p></div>
 </div>
-<aside>- In testing, the agent sometimes said “yes, that works” out loud before writing anything down, so nothing could check it. We made it write the offer down first, then speak.
+</div>
+<aside>- What the slide says: the AI does the talking, but every decision it makes (accept, counter-offer, ask you, end the call) goes through plain code first. If a check fails, the decision doesn’t count and the AI is told what to do instead. That costs a few seconds of silence.
 
-- It also got simple comparisons wrong: 3pm counted as “before 3pm”, noon as “morning”. We took those comparisons away from the AI and gave them to ordinary code.
+- Why: in testing, the AI said “yes, that works” before writing anything down, and it counted 3pm as “before 3pm”. So now it writes every offer down first, and code does the comparing.
 
-- That code now turns down any yes that breaks one of your rules, or that comes after the business mentions money.
+- The 12 checks, in the four groups on the slide. Each one stops the decision when:
+  - Fits your rules: (1) the offer breaks a rule you typed; (2) it takes a fallback without naming which one, or the offer doesn’t fit it; (3) the offer leaves out something your rules need, such as the time.
+  - Needs your OK: (4) the business mentioned a deposit, fee or card hold and you haven’t said yes; (5) for a never-agree item like “no nuts”, the business hasn’t clearly said the offer isn’t that; (6) the business offered something your brief doesn’t cover.
+  - Asks, doesn’t guess: (7) it tries a second counter-offer before asking you; (8) it counters an offer that already fits; (9) it asks you about an offer that already fits; (10) it ends with “needs follow-up” without having asked you.
+  - Reports only what was said: (11) the date is not the day you asked for or one the business named; (12) the staff name is one the business never said.
 
-- Money, and any detail you marked “ask me first”, always comes to you. Those details are never given to the AI.
+- Your word changes things: a yes to a question, or a typed instruction like “4pm is fine too”, lets the rule checks step aside. A typed instruction never unlocks money.
 
-- It kept bargaining instead of asking you. Now it gets one counter-offer, then it asks.
+- Separately, details you marked “ask me first” are never given to the AI at all, so it can’t say them by mistake.
 
-- It also asked you about offers that already fit your rules. The code now stops those questions.
-
-- Sources: backend/app/calls/scoring.py, gates.py, decisions.py; backend/evals/incall/notes/ISSUES.md.</aside>
+- Sources: backend/app/calls/gates.py, decisions.py, scoring.py; backend/evals/incall/notes/ISSUES.md.</aside>
 </section>
