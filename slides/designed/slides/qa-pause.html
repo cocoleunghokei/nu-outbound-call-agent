@@ -3,29 +3,24 @@
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">Behind the pause</p>
 <h2 class="title">One question, one answer, no dead air.</h2>
-<ul class="bullets">
-<li style="--i:0">On a real call the agent said “let me check”, never asked you, and the business hung up 40 s later. Now 5 s of silence after that line opens the question for it.</li>
-<li style="--i:1">The business waits while you decide. The server plays “Thanks for holding” every 15 s and keeps the call open through 60 s of silence.</li>
-<li style="--i:2">Your tap and the 45-second timeout could arrive at the same moment. Both now lock the same database record; the first one counts, the other shows “too late”.</li>
-<li style="--i:3">Not built yet: the phone notification when Voca’s tab is in the background. The card inside the open tab works.</li>
-</ul>
-<aside>- The first half second: when the agent calls ask_user, the backend opens one database transaction, locks the call, saves the question, starts a 45-second reply clock, queues the notification and the hold lines, and commits. Then it answers Vapi. Nothing in that transaction waits on the network, so it finishes well under 0.5 s and a crash can’t leave half a question saved.
+<div class="stats">
+<div class="stat"><p class="stat-num">0.5 s</p><p class="stat-text">Our server answers the agent, so the line never stalls.</p></div>
+<div class="stat"><p class="stat-num">15 s</p><p class="stat-text">“Thanks for holding” plays while you decide.</p></div>
+<div class="stat"><p class="stat-num key">45 s</p><p class="stat-text">Your time to reply. Tap or timeout: only one counts.</p></div>
+<div class="stat"><p class="stat-num">5 s</p><p class="stat-text">Said “let me check” but never asked? We ask for it.</p></div>
+</div>
+<p class="source">Paused calls offer a call-back after 2 minutes.</p>
+<aside>- When the agent needs you, our server saves the question and replies in under half a second, so the call doesn’t stall.
 
-- Keeping the business on the line: the agent says it is checking, and the backend then sends a fixed “Thanks for holding, still checking with Alex” line every 15 seconds through Vapi’s control channel. Each line is sent once and skipped if you have already replied. Vapi’s silence timeout is set to 60 seconds so the call isn’t dropped while it waits.
+- The business is left waiting while you decide. We play “Thanks for holding” every 15 seconds and keep the line open through a minute of silence.
 
-- Tap versus timeout: your reply and the background job that enforces the 45 seconds both lock the same database row and compare the deadline with the database clock after taking the lock. Whichever gets the lock first wins; the other is told the question is closed, and your card shows “too late”. The agent never receives two answers.
+- On a real call, the agent said “let me check” but never asked you. The line went quiet and the business hung up 40 seconds later. Now, if it says that and 5 seconds pass with no question, we ask you ourselves.
 
-- One question at a time: if the business changes its offer while you’re deciding, the new question replaces the old one on your screen, and the old one is marked as replaced.
+- Your tap and the 45-second timeout could land at the same moment. Now only the first one counts; the other shows “too late”.
 
-- The stall check: on a real call, the agent said it would check with the user but never called ask_user, the line went quiet and the call dropped 40 seconds later. Now a background job looks for an agent line that says it is checking, with no question opened and 5 seconds of silence after it, and opens the question itself, quoting what the business last said.
+- If you stay paused for 2 minutes, it offers the business a call-back.
 
-- No reply in time: the agent is told there was no reply. It may take only a fallback from your list, and code checks that it names which one and that the offer fits it. Otherwise it ends the call politely and the call is marked for follow-up.
-
-- Pause: if you press Pause, the agent says a fixed hold line and goes silent 0.7 s after it stops speaking, 4 s at most, so it never cuts itself off. The reply clock freezes while paused. After 2 minutes paused, it offers a call-back and ends the call.
-
-- Private details: a detail you marked “ask me first” is never put in the AI’s instructions. When the business asks for it, the server writes the question itself with fixed Share and Don’t share buttons, and a typed answer can’t release the value.
-
-- Not done yet: the push notification for a background tab (the in-tab card works; the sender isn’t built), and a test with real receptionists of how long they will hold.
+- Not built yet: a phone notification when the tab is in the background.
 
 - Sources: backend/app/calls/ask.py, reply.py, sweeper.py, stall.py, commands.py, docs/tech-doc-during-call.md.</aside>
 </section>
