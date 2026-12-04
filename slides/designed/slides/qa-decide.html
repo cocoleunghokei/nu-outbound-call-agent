@@ -16,6 +16,8 @@
 
 - Why: in testing, the AI said “yes, that works” before writing anything down, and it counted 3pm as “before 3pm”. So now it writes every offer down first, and code does the comparing.
 
+- How it sorts an offer: before any check runs, the AI puts each offer in one of three tiers, and each tier has one action. High: every rule is met, so it acts on its own. Medium: every rule is met but a preference is missed, so it acts and tells you, for example “Booked 7pm. No window seat, patio only.” Low: a rule is broken with no fallback, something is missing, or it didn’t understand. It asks the business to repeat (up to twice), or turns the offer down once and asks for something that fits; if that fails, it asks you.
+
 - The 12 checks, in the four groups on the slide. Each one stops the decision when:
   - Fits your rules: (1) the offer breaks a rule you typed; (2) it takes a fallback without naming which one, or the offer doesn’t fit it; (3) the offer leaves out something your rules need, such as the time.
   - Needs your OK: (4) the business mentioned a deposit, fee or card hold and you haven’t said yes; (5) for a never-agree item like “no nuts”, the business hasn’t clearly said the offer isn’t that; (6) the business offered something your brief doesn’t cover.
