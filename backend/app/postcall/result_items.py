@@ -14,8 +14,14 @@ That is a claim, so before the page shows it this module:
 - downgrades ``approved_by: user`` to ``none`` when the user never replied during the call.
 
 A row with no evidence (or an unsaid amount) is *unverified*. Unverified ``as_asked`` rows are
-shown, marked ``verified: false``; every other unverified row is left out, because a false claim of
-a change, a fee or a waived cost costs the user more. Design: ``docs/call-result-items.md``.
+shown, marked ``verified: false``. So are unverified ``not_met`` rows for an item of the brief:
+"you didn't get this" is often something the business never mentioned, so there is no quote to
+find, and hiding it would make a request vanish from the page. Every other unverified row is left
+out, because a false claim of a change, a fee or a waived cost costs the user more.
+
+Every constraint and preference of the brief gets a row: one the agent left out is added as an
+unverified ``not_met`` row ("Not confirmed on the call"). None of this changes the call's outcome.
+Design: ``docs/call-result-items.md``.
 """
 
 import re
@@ -37,6 +43,14 @@ MAX_SKIPPED_WORDS = 3
 
 _AS_ASKED = "as_asked"
 _CHANGED = "changed"
+_NOT_MET = "not_met"
+# Brief lists whose every item gets a row on the page, with the label a filled-in row gets.
+_REQUESTED_KINDS: tuple[tuple[str, str, str], ...] = (
+    ("constraint", "constraints", "Must-have"),
+    ("preference", "preferences", "Nice to have"),
+)
+NOT_CONFIRMED = "Not confirmed on the call"
+NOT_DISCUSSED = "The business never said whether this is possible."
 _HH_MM = re.compile(r"^\d{2}:\d{2}$")
 _NUMBER = re.compile(r"\d+(?:\.\d{1,2})?")
 
@@ -273,11 +287,68 @@ def shown_result_items(
     an instruction during the call.
     """
     shown: list[ResultItemOut] = []
+    covered: set[tuple[str, int]] = set()
     for item in (report.result_items or []) if report else []:
         row = _checked(item, brief, turns, details, user_replied)
         if row is not None:
             shown.append(row)
+            if item.ref.index is not None:
+                covered.add((item.ref.kind.value, item.ref.index))
+    if report is not None:
+        shown.extend(missing_requested_rows(brief, covered))
     return shown
+
+
+def missing_requested_rows(
+    brief: Mapping[str, Any] | None, covered: set[tuple[str, int]]
+) -> list[ResultItemOut]:
+    """A ``not_met`` row for each constraint and preference no shown row covers.
+
+    The agent is told to report on every item, but it can forget one, and a row can be left out
+    by the checks above. Either way the user should still see that nobody confirmed it.
+    ``covered`` holds the ``(kind, index)`` of every row already shown.
+    """
+    if brief is None:
+        return []
+    added: list[ResultItemOut] = []
+    for kind, list_key, label in _REQUESTED_KINDS:
+        items = brief.get(list_key)
+        if not isinstance(items, list):
+            continue
+        for index, entry in enumerate(items):
+            text = entry.get("text") if isinstance(entry, Mapping) else None
+            if not isinstance(text, str) or not text.strip() or (kind, index) in covered:
+                continue
+            added.append(
+                ResultItemOut(
+                    label=label,
+                    asked=text.strip(),
+                    got=NOT_CONFIRMED,
+                    status=_NOT_MET,
+                    reason=NOT_DISCUSSED,
+                    approved_by=None,
+                    cost_cents=None,
+                    evidence=[],
+                    verified=False,
+                )
+            )
+    return added
+
+
+def _shown_unverified(status: str, brief: Mapping[str, Any] | None, ref: ResultItemRef) -> bool:
+    """True if a row with no transcript evidence is still shown, marked ``verified: false``.
+
+    ``as_asked`` rows are. So are ``not_met`` rows for a constraint or preference of the brief:
+    the business often never mentions what it can't do, so there is nothing to quote, and the
+    claim only tells the user to check, it never says they got something they didn't.
+    """
+    if status == _AS_ASKED:
+        return True
+    return (
+        status == _NOT_MET
+        and ref.kind.value in ("constraint", "preference")
+        and asked_text(brief, ref) is not None
+    )
 
 
 def _checked(
@@ -296,7 +367,7 @@ def _checked(
     status = item.status.value
     if status == _AS_ASKED and breaks_rules(brief, item.ref, details):
         status = _CHANGED
-    if not verified and status != _AS_ASKED:
+    if not verified and not _shown_unverified(status, brief, item.ref):
         return None
 
     label, got = item.label.strip(), item.got.strip()

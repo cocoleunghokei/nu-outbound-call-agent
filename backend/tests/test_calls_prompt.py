@@ -629,3 +629,15 @@ def test_a_yes_to_the_agents_own_offer_is_read_back_with_the_month() -> None:
     assert "So that's December 23rd at 7:30 PM for four, is that right?" in flat
     # The earlier decision still stands: no read-back of what the business already said.
     assert "do not read it back again" in flat
+
+
+def test_a_skipped_preference_is_asked_again_on_its_own_before_the_booking() -> None:
+    # Reported call (good resto, 2026-12-05): the agent asked for vegetarian options and a window
+    # seat in one question, the business only answered about the salad, and the window seat was
+    # never mentioned again.
+    flat = build_system_prompt(make_brief(), SNAPSHOT).replace("\n", " ")
+    assert "Ask about one hard constraint or preference per question" in flat
+    assert "ask the skipped part again, on its own, before you read back" in flat
+    assert "Ask once; if they still don't answer, report it as missed in step 2." in flat
+    # Once the business has said it is booked, the agent still asks nothing more.
+    assert "ask nothing more about the booking" in flat

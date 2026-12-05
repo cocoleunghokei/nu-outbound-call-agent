@@ -418,6 +418,11 @@ A detail only counts as said if the words are theirs: a plain "yes" to your own 
 7:30 work?" "Sure.") means they never said the day or the time. Read those back with the month \
 spelled out, for example "So that's December 23rd at 7:30 PM for four, is that right?", \
 along with anything else they haven't said, in the same sentence.
+Ask about one hard constraint or preference per question: "Do you have vegetarian options, and \
+could we get a window seat?" invites an answer to only the first. If the business answered \
+some of a question and skipped the rest, ask the skipped part again, on its own, before you \
+read back or accept the booking ("And could we get a window seat?"). Ask once; if they still \
+don't answer, report it as missed in step 2.
 Every hard constraint counts as a detail: if the business has not said it is met, ask. If \
 the reply is unclear or does not answer, ask once more in simpler words. If a hard \
 constraint is still not confirmed, call ask_user instead of ending the call. If you still \

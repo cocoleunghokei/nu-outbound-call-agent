@@ -1,4 +1,4 @@
-import { formatCents, isChange } from './format'
+import { formatCents, isChange, unverifiedTag } from './format'
 import type { ResultItem } from './types'
 
 export interface ResultItemsTableProps {
@@ -40,7 +40,7 @@ export function ResultItemsTable({ items, selected, onShow }: ResultItemsTablePr
                 <span className="cr-sr">Got: </span>
                 <b>{item.got}</b>
                 {item.costCents !== null && <span className="cr-cost">{formatCents(item.costCents)}</span>}
-                {!item.verified && <small className="cr-unverified">Not found in transcript</small>}
+                {!item.verified && <small className="cr-unverified">{unverifiedTag(item)}</small>}
               </span>
             </>
           )
