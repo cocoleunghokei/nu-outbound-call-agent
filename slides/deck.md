@@ -45,12 +45,12 @@ Based on what each product publicly offers, Nov 2026.
 # Pause, don't hang up.
 
 1 **You set the goal** · "Move my doctor's appointment, before 3pm."
-2 **It calls with your context** · Says it's an AI and that the call is transcribed.
+2 **It calls with only what you allow** · Ask-me-first details need your tap. It says it's an AI.
 3 **Unsure? It holds the line** · "Let me check with Alex, one moment."
 4 **You get a ping** · They offered Thu 4pm. You said before 3pm. [Accept 4pm] [Ask for Fri]
 5 **The call carries on** · One tap. Booked, with a log of what it shared.
 
-> **Notes:** Here's the loop. You tell it the goal once, and it already knows your profile. It calls, and it's upfront that it's an AI and the call is transcribed. When the receptionist offers something that breaks your rules, it doesn't guess and it doesn't hang up. It says "one moment" and pings your laptop with the reason, not a score. You tap one button from your lecture and the call keeps going. If you don't answer in time, it only acts on a fallback you already approved, otherwise it ends politely and flags it for follow-up.
+> **Notes:** Here's the loop. You tell it the goal once, and it already knows your profile. It calls with only the details you allow: anything you marked "Ask me first", like your date of birth, needs your tap before it's shared. It's upfront that it's an AI and that the call is transcribed. When the receptionist offers something that breaks your rules, it doesn't guess and it doesn't hang up. It says "one moment" and pings your laptop with the reason, not a score. You tap one button from your lecture and the call keeps going. If you don't answer in time, it only acts on a fallback you already approved, otherwise it ends politely and flags it for follow-up.
 
 ---
 
