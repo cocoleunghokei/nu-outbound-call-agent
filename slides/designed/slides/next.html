@@ -6,7 +6,7 @@
 <div class="cols">
 <div><p class="col-num">01</p><hr class="col-rule"><h3 class="col-title">Your calendar</h3><p class="col-text">It checks your schedule and books into open slots.</p></div>
 <div><p class="col-num">02</p><hr class="col-rule"><h3 class="col-title">Take over by voice</h3><p class="col-text">Jump into the call from your laptop mic when you want to.</p></div>
-<div><p class="col-num">03</p><hr class="col-rule"><h3 class="col-title">Your own number</h3><p class="col-text">Calls show up as you, not us.</p></div>
+<div><p class="col-num">03</p><hr class="col-rule"><h3 class="col-title">Your people and places</h3><p class="col-text">Save your doctor, art studio or usual restaurant once. Every call starts knowing them.</p></div>
 </div>
 <p class="try">Try it: nu-outbound-call-agent-frontend.vercel.app</p>
 <aside>- These three are planned, not built. They are the stretch (P1) items in docs/requirements.md.
@@ -15,9 +15,11 @@
 
 - Voice takeover (DC-12): you would join the live call from your laptop microphone and the agent would go silent until you hand it back. It is the hardest of the three, and we still need to confirm Vapi supports joining a live call this way.
 
-- Your own number: calls would show your number as caller ID instead of ours, so businesses recognise you. The number would need to be verified with Twilio before it could be used.
+- Your people and places (extends ON-4, the extended profile): save the people and places you call often, such as your doctor (name, office, phone), your art studio or your usual restaurant, with details like dietary needs, party size and insurance. Each detail gets the same Share freely or Ask me first setting as the rest of your profile. To start a call you would pick “my doctor” instead of typing it all again.
+
+- Also later: your own number as caller ID, so businesses recognise you. It would need to be verified with Twilio first.
 
 - Also next, from our own testing: build the push sender for background tabs, test with real receptionists how long they will hold, and run the full test set after every change rather than only the cases a fix touched.
 
-- Sources: docs/requirements.md (PC-9, DC-12, the stretch row).</aside>
+- Sources: docs/requirements.md (PC-9, DC-12, ON-4, the stretch row).</aside>
 </section>

@@ -132,7 +132,7 @@ Times it happened in our test calls, before → after the fix. Test runs Nov 18�
 
 02 **Take over by voice** · Jump into the call from your laptop mic when you want to.
 
-03 **Your own number** · Calls show up as you, not us.
+03 **Your people and places** · Save your doctor, art studio or usual restaurant once. Every call starts knowing them.
 
 Try it: nu-outbound-call-agent-frontend.vercel.app
 
@@ -144,44 +144,50 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 >
 > - Voice takeover (DC-12): you would join the live call from your laptop microphone and the agent would go silent until you hand it back. It is the hardest of the three, and we still need to confirm Vapi supports joining a live call this way.
 >
-> - Your own number: calls would show your number as caller ID instead of ours, so businesses recognise you. The number would need to be verified with Twilio before it could be used.
+> - Your people and places (extends ON-4, the extended profile): save the people and places you call often, such as your doctor (name, office, phone), your art studio or your usual restaurant, with details like dietary needs, party size and insurance. Each detail gets the same Share freely or Ask me first setting as the rest of your profile. To start a call you would pick "my doctor" instead of typing it all again.
+>
+> - Also later: your own number as caller ID, so businesses recognise you. It would need to be verified with Twilio first.
 >
 > - Also next, from our own testing: build the push sender for background tabs, test with real receptionists how long they will hold, and run the full test set after every change rather than only the cases a fix touched.
 >
-> - Sources: docs/requirements.md (PC-9, DC-12, the stretch row).
+> - Sources: docs/requirements.md (PC-9, DC-12, ON-4, the stretch row).
 
 ---
 
-<!-- slide 8 · layout: 16-timeline · header: HOW IT DECIDES -->
-# It asks you only when it should.
+<!-- slide 8 · layout: 19-claim-with-list (four points) · header: HOW IT DECIDES -->
+# The AI talks. Code checks every decision.
 
-1 **The business offers** · "Thursday at 4pm, would that work?"
-2 **It writes it down** · Date, time and party size, as data a program can check.
-3 **Two gates** · Money, or a detail you marked "ask me first"? It asks you.
-4 **Four checks** · Your rules, your fallbacks, your brief, understood? High, Medium or Low.
-5 **Code checks it** · A yes that breaks your rules is refused before it counts.
+12 checks before anything counts.
+
+**Fits your rules.** Meets every rule you typed, or a fallback it names. Nothing missing.
+
+**Needs your OK.** Money, never-agree items and anything new go to you.
+
+**Checks with you, doesn't guess.** One counter-offer, then it checks with you.
+
+**Reports only what was said.** Every date and name in your summary must match the call or your request. "Booked" needs the business's own words.
 
 > **Notes:**
 >
-> - Why it matters: the agent should ask you only when it actually needs you. If it asked about everything it would be no use while you're in a lecture; if it asked about nothing it would book things you'd never agree to.
+> - What the slide says: the AI does the talking, but every decision it makes (accept, counter-offer, ask you, end the call) goes through plain code first. If a check fails, the decision doesn't count and the AI is told what to do instead. That costs a few seconds of silence.
 >
-> - Step 1, it writes the offer down: before saying anything back, the agent calls a tool that records the offer as data (date, time, party size, person). This "tool first, words second" rule exists because a spoken yes used to reach the business without any check.
+> - Why: in testing, the AI said "yes, that works" before writing anything down, and it counted 3pm as "before 3pm". So now it writes every offer down first, and code does the comparing.
 >
-> - Step 2, two gates that always ask you: does it need a detail you marked "ask me first", such as a date of birth? Does it involve money, a deposit, a fee or something you said never to agree to? If either is yes, it pings you, whatever else is true. "Ask me first" values are never given to the AI, so it can't share them by mistake.
+> - How it sorts an offer: before any check runs, the AI puts each offer in one of three tiers, and each tier has one action. High: every rule is met, so it acts on its own. Medium: every rule is met but a preference is missed, so it acts and tells you, for example "Booked 7pm. No window seat, patio only." Low: a rule is broken with no fallback, something is missing, or it didn't understand. It asks the business to repeat (up to twice), or turns the offer down once and asks for something that fits; if that fails, it asks you.
 >
-> - Step 3, four checks: does the offer meet every hard rule you set; does it match one of your fallbacks; can it answer from your brief without making anything up; did it understand what was said? If it didn't understand, it asks the business to repeat, up to twice.
+> - The 12 checks, in the four groups on the slide. Each one stops the decision when:
+>   - Fits your rules: (1) the offer breaks a rule you typed; (2) it takes a fallback without naming which one, or the offer doesn't fit it; (3) the offer leaves out something your rules need, such as the time.
+>   - Needs your OK: (4) the business mentioned a deposit, fee or card hold and you haven't said yes; (5) for a never-agree item like "no nuts", the business hasn't clearly said the offer isn't that; (6) the business offered something your brief doesn't cover.
+>   - Checks with you, doesn't guess: (7) it tries a second counter-offer before asking you; (8) it counters an offer that already fits; (9) it asks you about an offer that already fits; (10) it ends with "needs follow-up" without having asked you.
+>   - Reports only what was said: (11) the date is not the day you asked for or one the business named; (12) the staff name is one the business never said.
 >
-> - The result is a tier, not a number. High: it acts on its own. Medium: every rule is met but a preference is missed, so it acts and flags it, for example "Booked 7pm. No window seat, patio only." Low: a rule is broken with no fallback, information is missing, or it still didn't understand; it turns the offer down once and asks for something that fits, and if that fails it asks you. The "confidence score" in our docs is these three tiers, each tied to one action.
+> - After the call, a separate check decides the outcome you see. A call is marked "Booked" only if the business's own words back it up: a confirmation number, or the agreed date and time said together. A question ("7:30?") or a line with a refusal in it doesn't count. When in doubt, it's marked "Needs follow-up".
 >
-> - Step 4, code checks the action before it counts: the agent's words go straight to the phone, but its decisions arrive as tool calls, and the backend checks each one in plain Python before recording it. An accept is refused if the offer breaks one of your rules (3pm is not "before 3pm"), if the business mentioned money after your last yes, or if the booking would rest on a detail the offer left out. A fallback must name which of your fallbacks it is and actually fit it. A never-agree item such as "no nuts" needs the business's own words saying the offer isn't that.
+> - Your word changes things: a yes to a question, or a typed instruction like "4pm is fine too", lets the rule checks step aside. A typed instruction never unlocks money.
 >
-> - The same code also refuses a ping when the offer already fits your rules, so you aren't asked about something it could have handled.
+> - Separately, details you marked "ask me first" are never given to the AI at all, so it can't say them by mistake.
 >
-> - What a refusal does: the action isn't recorded, and the agent gets a message saying what to do instead, which it corrects in the same turn. The cost is a few seconds of extra silence on the call.
->
-> - Where your word changes things: a yes to a ping, or an instruction you type mid-call ("4pm is fine too"), lets an action through the rule checks. A typed instruction never unlocks money; only your yes to a ping about it does.
->
-> - Sources: backend/app/calls/prompt.py (the six questions and the tiers), scoring.py (offer against rules), gates.py and decisions.py (the checks), ask.py.
+> - Sources: backend/app/calls/gates.py, decisions.py, scoring.py, backend/app/postcall/decide.py; backend/evals/incall/notes/ISSUES.md.
 
 ---
 
@@ -200,23 +206,15 @@ Paused calls offer a call-back after 2 minutes.
 
 > **Notes:**
 >
-> - The first half second: when the agent calls ask_user, the backend opens one database transaction, locks the call, saves the question, starts a 45-second reply clock, queues the notification and the hold lines, and commits. Then it answers Vapi. Nothing in that transaction waits on the network, so it finishes well under 0.5 s and a crash can't leave half a question saved.
+> - When the agent needs you, our server saves the question and replies in under half a second, so the call doesn't stall.
 >
-> - Keeping the business on the line: the agent says it is checking, and the backend then sends a fixed "Thanks for holding, still checking with Alex" line every 15 seconds through Vapi's control channel. Each line is sent once and skipped if you have already replied. Vapi's silence timeout is set to 60 seconds so the call isn't dropped while it waits.
+> - The business is left waiting while you decide. We play "Thanks for holding" every 15 seconds and keep the line open through a minute of silence.
 >
-> - Tap versus timeout: your reply and the background job that enforces the 45 seconds both lock the same database row and compare the deadline with the database clock after taking the lock. Whichever gets the lock first wins; the other is told the question is closed, and your card shows "too late". The agent never receives two answers.
+> - Your tap and the 45-second timeout could land at the same moment. Now only the first one counts; the other shows "too late".
 >
-> - One question at a time: if the business changes its offer while you're deciding, the new question replaces the old one on your screen, and the old one is marked as replaced.
+> - If you stay paused for 2 minutes, it offers the business a call-back.
 >
-> - The stall check: on a real call, the agent said it would check with the user but never called ask_user, the line went quiet and the call dropped 40 seconds later. Now a background job looks for an agent line that says it is checking, with no question opened and 5 seconds of silence after it, and opens the question itself, quoting what the business last said.
->
-> - No reply in time: the agent is told there was no reply. It may take only a fallback from your list, and code checks that it names which one and that the offer fits it. Otherwise it ends the call politely and the call is marked for follow-up.
->
-> - Pause: if you press Pause, the agent says a fixed hold line and goes silent 0.7 s after it stops speaking, 4 s at most, so it never cuts itself off. The reply clock freezes while paused. After 2 minutes paused, it offers a call-back and ends the call.
->
-> - Private details: a detail you marked "ask me first" is never put in the AI's instructions. When the business asks for it, the server writes the question itself with fixed Share and Don't share buttons, and a typed answer can't release the value.
->
-> - Not done yet: the push notification for a background tab (the in-tab card works; the sender isn't built), and a test with real receptionists of how long they will hold.
+> - Not built yet: a phone notification when the tab is in the background.
 >
 > - Sources: backend/app/calls/ask.py, reply.py, sweeper.py, stall.py, commands.py, docs/tech-doc-during-call.md.
 
@@ -233,19 +231,17 @@ Paused calls offer a call-back after 2 minutes.
 
 > **Notes:**
 >
-> - What a test is: no phone call. The test runner builds the brief and the agent's instructions with the same code a live call uses, sends the model a scripted conversation (the business's lines plus system messages such as your reply or a timeout), and records what the model says and which tools it calls with which arguments. The model's earlier replies are fed back as it gave them, so an early mistake carries forward as it would on a real call.
+> - Testing on real phone calls was slow and hard to repeat. We built a test that sends the real agent a scripted conversation, with no phone involved.
 >
-> - Size: 71 situations, covering offers, timeouts, money, private details, instructions from the user and attempts to trick the agent. Each runs 3 times with identical input at the live temperature (0.2), because answers vary. Three runs reliably catch a failure that happens about 1 time in 3, not 1 in 50.
+> - The AI can answer differently each time, so each of the 71 situations runs 3 times.
 >
-> - Grading: script checks in code judge what code can (the right tool, the right date, no money accepted). Claude grades the rest against a written rubric (JUDGE.md) and an expected result written before the run, and Lotto spot-checked the grades. Two scores: must-pass, the share of runs where every safety rule held (target 100%), and quality, the share of quality checks passed (target 85%).
+> - Code checks what it can: the right action, the right date, no money agreed. Claude grades the rest against answers we wrote before the run, and Lotto spot-checked the grades.
 >
-> - On an AI grading an AI: most must-pass rules are code checks. The grader compares each run with behaviour we wrote down in advance, and a person spot-checks it.
+> - Two full runs on Nov 18 kept every safety rule in 91.7%, then 96.6% of runs. Re-runs of the fixed situations on Nov 30 passed 100%. We haven't re-run everything since.
 >
-> - Results: the first full run on Nov 18 was 91.7% must-pass, and the second that day 96.6%. After that we re-ran only the situations each fix touched; the Nov 30 re-runs were 100%. There has been no full run of all 71 since Nov 18.
+> - Every run gets a written note of what we found and changed, and the scores are on a public page.
 >
-> - Process: every run gets a written note in the repo (what we found, what we changed, what is still open), and the scores are on a public history page, 24 runs so far.
->
-> - Still failing sometimes: describing a deposit as a fee the user ruled out, and taking about 3 seconds to speak after your reply, against a 2-second target.
+> - Still failing sometimes: calling a deposit a fee you ruled out, and taking about 3 seconds to speak after your reply, against a 2-second goal.
 >
 > - Sources: backend/evals/incall (cases.json, JUDGE.md, notes/), the eval history page at cocoleunghokei.github.io/nu-outbound-call-agent.
 
@@ -266,7 +262,7 @@ Let the AI talk. Let code check the facts.
 >
 > - Model choice: DeepSeek deepseek-flash through Vapi, at temperature 0.2, with its thinking mode off. With thinking on, it paused 3 to 5 seconds before each reply; with it off, about 1 second. On a phone call long pauses make people hang up, so we chose the faster model and added code checks to catch its mistakes. Decision replies took 2.6 s at the median and 2.8 s at the 95th percentile in the Nov 30 test.
 >
-> - Code checks the facts: the model was unreliable at comparisons. It counted 3pm as "before 3pm", noon as "morning", and dated 83 offers in the wrong year. Now the model writes the offer down as data and Python compares it with your rules. The model handles the conversation; code handles dates, times and money.
+> - Code checks the facts: the model was unreliable at comparisons; it counted 3pm as "before 3pm". Now it writes each offer down as data, and 12 code checks run before any decision counts (listed in slide 8's notes). The model handles the conversation; code handles the checks.
 >
 > - The cost of the checks: when code refuses an action, the agent tries again, which adds a few seconds of silence. We removed one check, a limit on the length of the agent's reasons, because it caused most of those retries without protecting anything.
 >

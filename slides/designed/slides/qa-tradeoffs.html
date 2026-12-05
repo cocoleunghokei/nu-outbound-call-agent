@@ -13,7 +13,7 @@
 </div>
 <aside>- Model choice: DeepSeek deepseek-flash through Vapi, at temperature 0.2, with its thinking mode off. With thinking on, it paused 3 to 5 seconds before each reply; with it off, about 1 second. On a phone call long pauses make people hang up, so we chose the faster model and added code checks to catch its mistakes. Decision replies took 2.6 s at the median and 2.8 s at the 95th percentile in the Nov 30 test.
 
-- Code checks the facts: the model was unreliable at comparisons. It counted 3pm as “before 3pm”, noon as “morning”, and dated 83 offers in the wrong year. Now the model writes the offer down as data and Python compares it with your rules. The model handles the conversation; code handles dates, times and money.
+- Code checks the facts: the model was unreliable at comparisons; it counted 3pm as “before 3pm”. Now it writes each offer down as data, and 12 code checks run before any decision counts (listed in slide 8’s notes). The model handles the conversation; code handles the checks.
 
 - The cost of the checks: when code refuses an action, the agent tries again, which adds a few seconds of silence. We removed one check, a limit on the length of the agent’s reasons, because it caused most of those retries without protecting anything.
 
