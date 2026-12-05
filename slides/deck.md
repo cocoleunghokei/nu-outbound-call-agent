@@ -193,7 +193,7 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 
 ---
 
-<!-- slide 9 · layout: 12-stat-row · header: BEHIND THE PAUSE -->
+<!-- slide 9 · layout: 12-stat-row (three numbers) · header: BEHIND THE PAUSE -->
 # One question, one answer, no dead air.
 
 **0.5 s** · Our server answers the agent, so the line never stalls.
@@ -201,8 +201,6 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 **15 s** · "Thanks for holding" plays while you decide.
 
 **45 s** · Your time to reply. Tap or timeout: only one counts.
-
-**5 s** · Said "let me check" but never asked? We ask for it.
 
 Paused calls offer a call-back after 2 minutes.
 
