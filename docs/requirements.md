@@ -7,6 +7,15 @@
 > To change a requirement, edit it in Notion first, then refresh this file in a `docs` PR. If the two disagree, Notion wins.
 > Requirement IDs (`ON-`, `PC-`, `DC-`, `PO-`) are stable: specs, tests and code cite them, so never renumber or reuse one.
 
+> **Drift from what was built (checked 2026-12-05).** These requirements no longer match the code. Update them in Notion, then refresh this file:
+> - **ON-1** (email sign-in): built as an anonymous session per browser instead; the email is collected but not verified. Email sign-in was retired because hosted Supabase won't send the code without custom SMTP.
+> - **ON-3** (required fields): the first-visit form requires name, calling name, phone **and email**. Date of birth and address are optional, on the profile page.
+> - **ON-8** (onboarding as a chat): built as a one-screen "Set up your profile" form over the chat. It covers ON-2 and ON-3; sharing (ON-5) uses defaults and is edited on `/profile`.
+> - **ON-6** (notification permission, P0): not built.
+> - **DC-8** (browser push for pings): not built. A ping appears only as the in-app card in an open tab. The only browser notification is call-ended, while the tab is open.
+> - **DC-10** (instruct anytime): the box is enabled once the business picks up, or while on hold.
+> - **PO-2** (decisions with reasons, open items): the result page shows the outcome, a next step, asked-vs-got rows ([call-result-items.md](call-result-items.md)), what was agreed, what was shared and the transcript. Decisions and open items are no longer shown. There is no LLM summary; §5's "LLM builds the post-call summary" is also out of date.
+
 **Priorities:** P0 = must work in the demo, P1 = build if time allows, P2 = later / flag in the presentation. This PRD covers the early-December demo, not a public release.
 
 ## Overview

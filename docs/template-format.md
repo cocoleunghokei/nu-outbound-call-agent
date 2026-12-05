@@ -1,6 +1,14 @@
-# Call template format (PC-2): proposal for Harper
+# Call template format (PC-2)
 
-Lotto · 2026-11-10 · Plan Step 7 · Status: proposal for Harper to agree. No template code changes until she does.
+Lotto · 2026-11-10, updated 2026-12-05 · Plan Step 7 · Status: **built, with changes.** Sections 1, 2 and 4 describe the format in use; sections 3, 6 and 7 are kept as the record of how it was agreed.
+
+> **What was built (2026-12-05):**
+> - The shape below is in `backend/app/briefs/templates/templates.json` (one file for all templates, not one per key), checked against R1 to R10 by `backend/app/briefs/catalog.py` at import, so a bad template fails `make build` and startup. It is served at `GET /briefs/templates`.
+> - The chat still uses a copy, `fakeTemplates` in `frontend/src/precall/fakeBriefs.ts`, and doesn't call the API yet. Keep the two in sync: they have already drifted (the backend gives the doctor `reason` field the suggestions "Annual physical" and "Sick visit"; the frontend copy has none).
+> - There is no `contracts/call-template.v1.json` schema yet.
+> - Template calls now fill one form (#91) instead of a question-by-question chat. `suggestions` show as chips only under plain text fields: `party_size`, `day` and `time` are a stepper, a date picker and a time picker, chosen by key in `frontend/src/precall/formFields.ts`.
+> - Per-template one-tap ideas for must-haves, nice-to-haves and backups live in code (`SUGGESTIONS` in `formFields.ts`), not in the template. A new template gets none until it is added there.
+> - Template defaults stay text only. When a brief is saved, the server adds structured `rules` to its items (#107).
 
 **Goal:** lock one template shape that the pre-call chat (PC-1, PC-4) and the server brief builder (Step 9) both read, so Harper can add or edit templates as config, without touching pre-call code. PRD PC-2: "Templates are config, not code."
 
@@ -21,7 +29,7 @@ export interface CallTemplate {
   label: string
   /** Becomes the brief's task_line. {placeholders} are required field keys. Max 120 chars. */
   task_line: string
-  /** What the call needs. The chat asks only for those still missing (PC-4), in this order. */
+  /** What the call needs. The template form shows only the profile fields the profile lacks, then every call field, in this order (PC-4). */
   required_fields: TemplateField[]
   /** What the business will likely ask. Data only today (see open question 3). */
   likely_questions: string[]
@@ -35,16 +43,16 @@ export interface TemplateField {
   source: 'profile' | 'call'
   /** What the chat asks when the value is missing. */
   question: string
-  /** PROPOSED ADDITION. One-tap answers shown as chips. Default none. */
+  /** One-tap answers shown as chips under a text field (at most 5). Default none. */
   suggestions?: string[]
 }
 ```
 
-### Proposed addition, and why
+### The addition, and why
 
 | Field | Why | Cost |
 |---|---|---|
-| `TemplateField.suggestions?` | Harper's prototype already gives every question chips (`['2','4','6']`, `['Existing','New']`). Today the chat has chips for PC-5 lists only (`LIST_PROMPTS.*.suggestions` in `chat.ts`), not for template questions. Fewer typed answers means faster setup. | UI only. The backend ignores it. Chat change: about 5 lines in `waitForTemplateField`. |
+| `TemplateField.suggestions?` | Harper's prototype already gives every question chips (`['2','4','6']`, `['Existing','New']`). Today the chat has chips for PC-5 lists only (`LIST_PROMPTS.*.suggestions` in `chat.ts`), not for template questions. Fewer typed answers means faster setup. | UI only; the backend validates it but doesn't use it. Built in the template form (`TemplateForm.tsx`). |
 
 **Not proposed:**
 - **An `enabled` flag.** A template that isn't ready simply isn't added to the template list yet. Retiring one means removing it from the list, never reusing its key (R1), because old briefs and Harper's history keep `template_key`.
@@ -76,14 +84,14 @@ These come from the code and contracts. A validation test will check every one (
 | # | Rule | Source |
 |---|---|---|
 | R1 | `key` is snake_case (`^[a-z][a-z0-9_]*$`), unique, and **never renamed or reused**. A changed meaning gets a new key. | `briefs.template_key` (migration), `Brief.template_key`, PR #21 history |
-| R2 | `label` is not empty and is short (aim for 40 chars or less). It's the chip, the user's chat line and the brief `goal`. | `chat.ts` `pick_template` sets `goal: template.label`; brief.v1 `goal` minLength 1 |
+| R2 | `label` is not empty and **40 chars or less** (a hard limit in `catalog.py`). It's the chip, the user's chat line and the brief `goal`. | `chat.ts` `pick_template` sets `goal: template.label`; brief.v1 `goal` minLength 1 |
 | R3 | `task_line` is **120 chars or less**, counted with the `{placeholders}` still in it. Aim for 15 words or less, like the DC-1 lines. | brief.v1 `task_line.maxLength: 120`; `fakeBriefs.test.ts` `TASK_LINE_MAX`; tech doc DC-1 |
 | R4 | Every `{placeholder}` (`\{(\w+)\}`) is the `key` of one of the template's `required_fields`. | `brief.ts` `buildBrief`: otherwise it lands in `missing_fields` and blocks Start |
 | R5 | A placeholder is **never an Ask-me-first field** (`date_of_birth`, `address`, insurance). The only profile key allowed in a placeholder is `calling_name`, which the DB forces to Share freely. Any other profile field could be switched to Ask me first by the user, and the call would then be blocked. | `brief.ts` (an ask-first field is never given a `field_ref`); `prompt_safety.py` `resolve_task_vars` raises `AskFirstInPrompt`; `profile_fields_calling_name_shared` check; `brief.test.ts` "Patient born {date_of_birth}" case |
 | R6 | Ask-first fields can still be **required** (for example `date_of_birth` for a doctor). The chat makes sure the profile has the field, and the agent pings before sharing it (DC-6). | `missing.ts` `missingTemplateFields` |
-| R7 | `source: "profile"` keys come from the official profile key list. That list is **still to confirm with Steve**. Today: `full_name`, `calling_name`, `phone`, `email`, `date_of_birth`, `address`. | `fakeBriefs.ts` header; PR #19 seed has `calling_name`, `full_name`, `date_of_birth`; PRD ON-3 |
+| R7 | `source: "profile"` keys come from the official profile key list. Today (`PROFILE_KEYS` in `catalog.py`): `full_name`, `calling_name`, `phone`, `email`, `date_of_birth`, `address`, `insurance_carrier`, `insurance_member_id`. | `fakeBriefs.ts` header; PR #19 seed has `calling_name`, `full_name`, `date_of_birth`; PRD ON-3 |
 | R8 | `source: "call"` keys must **not** match a profile key, and keys are unique within a template. | `brief.ts` checks call answers first, then the profile, so a clash would mix the two |
-| R9 | Every `question` is one plain question, at most 200 chars (it is copied into the brief's `call_details`). Answers are capped at 200 chars. | `chat.ts` `ANSWER_MAX` |
+| R9 | Every `question` is one plain question ending in exactly one "?", at most 200 chars (it is copied into the brief's `call_details`). Each field has at most 5 `suggestions`, each 1 to 200 chars. Answers are capped at 200 chars. | `chat.ts` `ANSWER_MAX` |
 | R10 | `default_constraints` items use the brief.v1 `{ "text": "..." }` shape, with non-empty text of 200 chars or less, and **3 items or fewer**. The chat keeps at most 5 per list and the user needs room for their own. | brief.v1 `BriefConstraint`; `chat.ts` `LIST_ITEM_MAX`, `LIST_MAX_ITEMS` (slices to 5) |
 | R11 | No personal data in templates. They ship in the frontend bundle and are the same for every user. | Privacy rule in PR #19 (brief holds keys, never values) |
 
@@ -201,13 +209,13 @@ Notes on the P1 drafts (based on Harper's prototype `doc-resched` and `rest-canc
 
 ---
 
-## 5. Open questions for Harper
+## 5. Open questions for Harper (status 2026-12-05)
 
-1. **Key names.** Lotto's PRs (#25 to #34) and Steve's contract example (`contracts/examples/brief.v1.valid.json`) use `restaurant_booking` and `doctor_booking`. Harper's fake history in PR #21 and PR #33 (`fakeHistory.ts`) uses `restaurant_book` and `doctor_book`. **Proposal: keep `_booking`**, and change the fake history keys to match, while no real brief is saved yet. OK?
-2. **The P1 list.** The PRD lists Restaurant cancel/modify and Doctor cancel/reschedule. Harper's prototype has `rest-cancel` and `doc-resched` only. Are `restaurant_modify` and `doctor_cancel` wanted for the demo?
-3. **`likely_questions` aren't used by any code yet.** Should they (a) stay notes for template authors, (b) become extra chat questions, or (c) go into the brief for the agent? Option (c) needs a new brief.v1 field (Steve). For now, a business question that isn't in the brief makes the agent ping (DC-4).
+1. **Key names.** Lotto's PRs (#25 to #34) and Steve's contract example (`contracts/examples/brief.v1.valid.json`) use `restaurant_booking` and `doctor_booking`. Harper's fake history in PR #21 and PR #33 (`fakeHistory.ts`) uses `restaurant_book` and `doctor_book`. **Decided: `_booking`.** The fake history uses `restaurant_booking` and `doctor_booking`.
+2. **The P1 list.** The PRD lists Restaurant cancel/modify and Doctor cancel/reschedule. Harper's prototype has `rest-cancel` and `doc-resched` only. Are `restaurant_modify` and `doctor_cancel` wanted for the demo? **Still open:** only the two P0 templates exist.
+3. **`likely_questions` aren't used by any code yet.** Should they (a) stay notes for template authors, (b) become extra chat questions, or (c) go into the brief for the agent? Option (c) needs a new brief.v1 field (Steve). **Still open:** no code uses them. A business question that isn't in the brief makes the agent ping (DC-4).
 4. **PC-5 lists in cancel and reschedule.** The chat asks for preferences and backups on every call. Should cancel skip them? The prototype skips the backup tip for `rest-cancel`. If yes, a small optional field may be needed later. It isn't proposed now.
-5. **A default never-agree item.** The prototype pre-fills "Pay a deposit, fee, or anything else". The chat offers "A deposit or fee" as a one-tap suggestion, and DC-4 always pings on money anyway. Is that enough, or does Harper want per-template `default_never_agree`?
+5. **A default never-agree item.** The prototype pre-fills "Pay a deposit, fee, or anything else". The chat offers "A deposit or fee" as a one-tap suggestion, and DC-4 always pings on money anyway. Is that enough, or does Harper want per-template `default_never_agree`? **Decided:** "A deposit or fee" is pre-filled on every call, template and custom; there is no per-template field.
 6. **Labels.** Are these Harper's final chip labels (her design call, PC-1), or shorter ones like the prototype's "Doctor: book"?
 
 **For Steve, not Harper:**
@@ -216,7 +224,7 @@ Notes on the P1 drafts (based on Harper's prototype `doc-resched` and `rest-canc
 
 ---
 
-## 6. Message to Harper (paste-ready)
+## 6. Message to Harper (sent; kept for the record)
 
 > Hi Harper! Before I build the server side of the brief builder, I'd like us to lock the template format, so you can add templates as config without touching my code. Here's a short proposal: [link]
 >
@@ -231,7 +239,7 @@ Notes on the P1 drafts (based on Harper's prototype `doc-resched` and `rest-canc
 
 ---
 
-## 7. Code changes if Harper agrees (not made yet)
+## 7. Code changes planned at the time (see the status at the top for what was built)
 
 In a small frontend PR on Lotto's side:
 - **Move the templates.** Move them out of `fakeBriefs.ts` into `frontend/src/precall/templates.json`, with the two P0 templates (P1 added when Harper says they're ready), and import it in `App.tsx` and the tests.
