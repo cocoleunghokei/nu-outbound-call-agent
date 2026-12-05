@@ -57,12 +57,12 @@ Based on what each product publicly offers, Nov 2026.
 <!-- slide 5 · layout: 09-diagram-plate · header: UNDER THE HOOD -->
 # Five services, one held line.
 
-Web app (React · Vercel) → Backend (FastAPI · Railway · Supabase) → Vapi agent (speech · LLM · voice) → Twilio (phone network) → The business
+Web app (React · Vercel) → Backend (FastAPI · Railway · Supabase) → Vapi agent (speech · DeepSeek LLM · voice) → Twilio (phone network) → The business
 
 **When it's unsure · "Thanks for holding" every 15 s**
 1 The agent calls our ask_user tool
 2 Backend locks the call and saves the ping in under 0.5 s
-3 Realtime card and Web Push reach your laptop
+3 A card pops up in your open Voca tab
 4 Your tap goes back to the agent as a message
 5 No reply in 45 s: a fallback you approved, or a polite goodbye
 
