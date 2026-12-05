@@ -2,6 +2,8 @@
 
 A map of the whole system for teammates who have not read the [blueprint](architecture.md). It answers three questions: what the system does, how one call flows through it, and where your code plugs in. Details live in the [blueprint](architecture.md) and the [During-call tech doc](tech-doc-during-call.md); this page links to them instead of repeating them.
 
+![Outbound Call Agent: the architecture on one page](images/architecture-overview.png)
+
 In one paragraph: the user (Alex) fills in a brief, the backend places a phone call through Vapi, and the AI agent talks to the business. When the agent is missing something it pauses, pings Alex for a one-tap reply (45 s), then continues the call. Alex can also type an instruction to the agent mid-call. After the call, the result page shows the outcome, what Alex asked for against what the business agreed, what was shared and the transcript.
 
 Colours: **grey** = foundation, **blue** = Steve (onboarding), **green** = Lotto (pre-call), **orange** = Coco (during call), **purple** = Harper (post-call). Only three diagrams use colour: the big picture (section 1), the class diagram (section 2) and the webhook ingress flowchart (section 7). Wherever colour marks ownership, the owner's name is also in the node text. Owners are by area; since 2026-11-24 most changes in every area were made by Coco.
