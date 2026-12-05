@@ -112,6 +112,7 @@ section.dark { background: var(--dusk); color: var(--paper); }
 .stat-num.key { color: var(--ember-text); }
 .stat-text { font-size: 30px; line-height: 1.35; margin-top: 28px; color: var(--ink-soft); }
 .stats + .source { margin-top: 120px; }
+.stats.three { grid-template-columns: 1fr 1fr 1fr; }
 .points.four .point { padding: 28px 0 32px; }
 
 html, body { margin: 0; height: 100%; background: #1c1816; overflow: hidden; }
@@ -192,13 +193,14 @@ body.nav-open #notes { left: 260px; }
 <h2 class="title">Some things still need a phone call.</h2>
 <div class="split">
 <p class="claim">You’re in class. The office only takes calls.</p>
-<div class="points">
-<div class="point"><h3 class="point-title">They hang up.</h3><p class="point-text">Other AI callers drop the call when they get stuck.</p></div>
-<div class="point"><h3 class="point-title">They hand it back.</h3><p class="point-text">Others make you take over live, out loud.</p></div>
-<div class="point"><h3 class="point-title">So you wait.</h3><p class="point-text">And call back between classes, on hold.</p></div>
+<div class="points four">
+<div class="point"><h3 class="point-title">You’re not free.</h3><p class="point-text">Booking and rescheduling happen during the hours you’re busy.</p></div>
+<div class="point"><h3 class="point-title">They give up.</h3><p class="point-text">Other AI callers hang up, or hand you the call live.</p></div>
+<div class="point"><h3 class="point-title">You can’t steer it.</h3><p class="point-text">Once it dials, you can’t change your mind mid-call.</p></div>
+<div class="point"><h3 class="point-title">You can’t limit what it shares.</h3><p class="point-text">It gets all your details or none.</p></div>
 </div>
 </div>
-<aside>Booking, cancelling, rescheduling: lots of businesses still only do it by phone, and only during the hours you’re busy. AI callers exist, but when they hit something they don’t know, like a time you didn’t mention, they either hang up (Wajo) or make you take over the call yourself (Gemini). Neither works when you’re sitting in a lecture. You can glance at your laptop, but you can’t talk.</aside>
+<aside>Booking, cancelling, rescheduling: lots of businesses still only do it by phone, and only during the hours you’re busy. AI callers exist, but when they hit something they don’t know, like a time you didn’t mention, they either hang up (Wajo) or make you take over the call yourself (Gemini). Neither works when you’re sitting in a lecture. You can glance at your laptop, but you can’t talk. Once they dial, you also can’t steer them: if you change your mind (“4pm is fine too”), there’s no way to tell the agent. And they get everything you’ve given them, all or nothing. You can’t say “share my name, but ask me before giving out my date of birth”.</aside>
 </section>
 
 <section data-nav="Competitors" id="compete" data-transition="fade">
@@ -387,11 +389,10 @@ body.nav-open #notes { left: 260px; }
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">Behind the pause</p>
 <h2 class="title">One question, one answer, no dead air.</h2>
-<div class="stats">
+<div class="stats three">
 <div class="stat"><p class="stat-num">0.5 s</p><p class="stat-text">Our server answers the agent, so the line never stalls.</p></div>
 <div class="stat"><p class="stat-num">15 s</p><p class="stat-text">“Thanks for holding” plays while you decide.</p></div>
 <div class="stat"><p class="stat-num key">45 s</p><p class="stat-text">Your time to reply. Tap or timeout: only one counts.</p></div>
-<div class="stat"><p class="stat-num">5 s</p><p class="stat-text">Said “let me check” but never asked? We ask for it.</p></div>
 </div>
 <p class="source">Paused calls offer a call-back after 2 minutes.</p>
 <aside>- When the agent needs you, our server saves the question and replies in under half a second, so the call doesn’t stall.
