@@ -104,4 +104,5 @@ section.dark { background: var(--dusk); color: var(--paper); }
 .stat-num.key { color: var(--ember-text); }
 .stat-text { font-size: 30px; line-height: 1.35; margin-top: 28px; color: var(--ink-soft); }
 .stats + .source { margin-top: 120px; }
+.stats.three { grid-template-columns: 1fr 1fr 1fr; }
 .points.four .point { padding: 28px 0 32px; }

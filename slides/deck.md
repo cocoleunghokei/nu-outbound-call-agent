@@ -9,18 +9,20 @@ NU Launch Labs · Coco, Harper, Steve, Lotto
 
 ---
 
-<!-- slide 2 · layout: 19-claim-with-list · header: THE PROBLEM -->
+<!-- slide 2 · layout: 19-claim-with-list (four points) · header: THE PROBLEM -->
 # Some things still need a phone call.
 
 You're in class. The office only takes calls.
 
-**They hang up.** Other AI callers drop the call when they get stuck.
+**You're not free.** Booking and rescheduling happen during the hours you're busy.
 
-**They hand it back.** Others make you take over live, out loud.
+**They give up.** Other AI callers hang up, or hand you the call live.
 
-**So you wait.** And call back between classes, on hold.
+**You can't steer it.** Once it dials, you can't change your mind mid-call.
 
-> **Notes:** Booking, cancelling, rescheduling: lots of businesses still only do it by phone, and only during the hours you're busy. AI callers exist, but when they hit something they don't know, like a time you didn't mention, they either hang up (Wajo) or make you take over the call yourself (Gemini). Neither works when you're sitting in a lecture. You can glance at your laptop, but you can't talk.
+**You can't limit what it shares.** It gets all your details or none.
+
+> **Notes:** Booking, cancelling, rescheduling: lots of businesses still only do it by phone, and only during the hours you're busy. AI callers exist, but when they hit something they don't know, like a time you didn't mention, they either hang up (Wajo) or make you take over the call yourself (Gemini). Neither works when you're sitting in a lecture. You can glance at your laptop, but you can't talk. Once they dial, you also can't steer them: if you change your mind ("4pm is fine too"), there's no way to tell the agent. And they get everything you've given them, all or nothing. You can't say "share my name, but ask me before giving out my date of birth".
 
 ---
 
@@ -191,7 +193,7 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 
 ---
 
-<!-- slide 9 · layout: 12-stat-row · header: BEHIND THE PAUSE -->
+<!-- slide 9 · layout: 12-stat-row (three numbers) · header: BEHIND THE PAUSE -->
 # One question, one answer, no dead air.
 
 **0.5 s** · Our server answers the agent, so the line never stalls.
@@ -199,8 +201,6 @@ Try it: nu-outbound-call-agent-frontend.vercel.app
 **15 s** · "Thanks for holding" plays while you decide.
 
 **45 s** · Your time to reply. Tap or timeout: only one counts.
-
-**5 s** · Said "let me check" but never asked? We ask for it.
 
 Paused calls offer a call-back after 2 minutes.
 
