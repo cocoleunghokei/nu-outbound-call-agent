@@ -321,6 +321,83 @@ Notes:
 
 **Your part:** Steve builds on `profiles` and `profile_fields` (`push_subscriptions` is unused); Lotto on `briefs` and `brief_builds`; Coco on `pings` and the status in `calls`; Harper on `shared_fields` and `calls.outcome` (as in the ownership map above). A `profiles` row is created by the browser's onboarding upsert, or by the backend on its first write for that user. The foundation owns `call_events`, `tool_calls`, `agent_scores`, `call_secrets`, `call_profile_snapshots`, `outbox`, `vapi_raw_events` and `call_events_failed`.
 
+### Data flow
+
+Look for: where each piece of data comes from, which table holds it, and who reads it. Rounded boxes are processes, cylinders are tables, plain boxes are outside parties. Every write by the backend happens under `lock_call` in one transaction (section 2).
+
+```mermaid
+flowchart LR
+  U["User's browser"]
+  V["Vapi (live call)"]
+  DS["DeepSeek API"]
+
+  P1("Onboarding and profile<br/>browser, RLS")
+  P2("Brief builder<br/>app/briefs")
+  P3("Call creation<br/>POST /calls")
+  P4("Webhook ingress<br/>app/webhooks")
+  P5("Tool and event handlers<br/>ask, decisions, gates, outcome")
+  P6("Replies and commands<br/>reply, pause, resume, end, instruction")
+  P7("Control worker<br/>outbox control lane")
+  P8("Post-call jobs<br/>outcome, shared fields")
+  P9("History and result API<br/>GET /calls, /result")
+  RT("Supabase Realtime")
+
+  PF[("profiles, profile_fields")]
+  BR[("briefs")]
+  BB[("brief_builds")]
+  CA[("calls")]
+  SN[("call_profile_snapshots")]
+  SE[("call_secrets")]
+  CE[("call_events")]
+  PI[("pings")]
+  TC[("tool_calls, agent_scores")]
+  OB[("outbox")]
+  SF[("shared_fields")]
+  RAW[("vapi_raw_events")]
+
+  U -- "name, calling name, phone, email, sharing" --> P1 --> PF
+  U -- "goal, business, number, must-haves, backups" --> P2
+  PF -- "which fields are filled" --> P2
+  P2 -- "custom goal" --> DS -- "summary, ideas" --> P2
+  P2 --> BR
+  P2 -- "rate limit row" --> BB
+  U -- "brief_id" --> P3
+  BR & PF --> P3
+  P3 -- "call row 'creating'" --> CA
+  P3 -- "copy of values and sharing" --> SN
+  SN -- "share-freely values only" --> P3
+  P3 -- "inline assistant config" --> V
+  V -- "call id, control and listen URLs" --> P3 --> SE
+  V -- "webhooks: status, transcript, tool calls, end report" --> P4
+  P4 -- "redacted body" --> RAW
+  P4 -- "final transcript lines" --> CE
+  P4 -- "receipt, scores" --> TC
+  P4 --> P5
+  P5 -- "status" --> CA
+  P5 -- "question, 45 s clock" --> PI
+  P5 -- "ping.opened, agent.decision" --> CE
+  P5 -- "fillers" --> OB
+  CE -- "new rows" --> RT -- "live transcript, ping card, status" --> U
+  U -- "answer, pause, resume, end, instruction" --> P6
+  P6 -- "answered or expired" --> PI
+  P6 -- "command.applied" --> CE
+  P6 -- "control rows" --> OB
+  SN -- "approved ask-first value" --> P6
+  OB --> P7
+  SE --> P7
+  P7 -- "say, add-message, mute, end-call" --> V
+  P4 -- "end-of-call report" --> P8
+  TC -- "report_outcome" --> P8
+  P8 -- "outcome, ended" --> CA
+  P8 -- "what was spoken" --> SF
+  P8 -- "call.ended" --> CE
+  U -- "open a call" --> P9
+  CA & BR & TC & CE & SF --> P9
+  P9 -- "outcome, asked vs got, agreed, shared, transcript" --> U
+```
+
+Three rules show in it. Ask-first values reach the call only through an approved ping, never through the assistant config. Only the backend writes `calls`, `call_events` and `pings`; the browser writes only its own profile and reads the rest through RLS. The control and listen URLs go straight from Vapi into `call_secrets` and never reach the browser.
+
 ## 4. One call, start to finish
 
 Look for: what is committed before anything is sent, and where Realtime takes over.
