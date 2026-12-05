@@ -2,6 +2,14 @@
 
 **Owner:** Coco · **Updated:** 2026-11-10 · **For:** whoever runs the Vapi probe session
 
+> **Status (2026-12-05): historical.** The probe-kit session was never recorded: the probe tables in `spikes/vapi/RESULTS.md` are still blank. The questions below were settled, or left open, as follows:
+> - **P1** (DeepSeek key in Vapi): done. The team key is a Vapi credential (Integrations), and the agent runs on `deepseek-flash`, not `deepseek-chat`, which DeepSeek retired on 2026-07-24.
+> - **P2** (model provider setting in the probe kit) and **P3** (`say` in `probe control`): not done. The app's own calls replaced the probe kit.
+> - **D1** (DeepSeek tool calls): partly answered. Real calls from the app fired `report_outcome` and `endCall` (`spikes/vapi/RESULTS.md`), and the in-call eval (`make -C backend eval-incall`) tests every tool against DeepSeek.
+> - **D2** (`say` while muted), **D3** (hold line cut off) and **D4** (2 min pause cap): no verdict. The backend kept the defaults described below.
+>
+> Current behaviour is in [tech-doc-during-call.md](tech-doc-during-call.md).
+
 The probe session already has a full plan: the [probe kit runbook](../spikes/vapi/README.md#session-runbook), the receptionist cards in `spikes/vapi/cards/` and the results sheet in [spikes/vapi/RESULTS.md](../spikes/vapi/RESULTS.md). This page adds only what the During-call build decided after that plan was written. Each item names the open decision it settles, what to do, what counts as a pass, and what we change if it fails. The decisions are listed under "Build decisions" in [tech-doc-during-call.md](tech-doc-during-call.md), added by PRs #24 and #26. The `backend/app/calls/` files named below come from the same PRs.
 
 It adds about 4 calls (12 minutes) to the 90-minute session. Run it after the main probes, while the receptionists are still available.
