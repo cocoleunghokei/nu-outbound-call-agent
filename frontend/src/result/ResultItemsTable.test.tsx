@@ -43,3 +43,21 @@ describe('ResultItemsTable rows', () => {
     expect(html).toContain('Show in transcript')
   })
 })
+
+describe('ResultItemsTable unverified rows', () => {
+  it('tags an unverified as-asked row "Not found in transcript"', () => {
+    const html = render([item({ verified: false })])
+    expect(html).toContain('Not found in transcript')
+  })
+
+  it('tags an unverified not-met row "Not discussed on the call", struck through like a change', () => {
+    // Regression: the window seat the business never answered about was missing from the page.
+    const html = render([
+      item({ label: 'Nice to have', asked: 'Window seat', got: 'Not confirmed on the call', status: 'not_met', verified: false }),
+    ])
+    expect(html).toContain('Not discussed on the call')
+    expect(html).not.toContain('Not found in transcript')
+    expect(html).toContain('<s>Window seat</s>')
+    expect(html).toContain('cr-row-changed')
+  })
+})

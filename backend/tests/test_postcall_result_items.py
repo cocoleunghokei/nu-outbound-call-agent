@@ -6,6 +6,9 @@ import pytest
 
 from app.contracts.generated import OutcomeDetails, ReportOutcomeArgs, ResultItemRef
 from app.postcall.result_items import (
+    NOT_CONFIRMED,
+    NOT_DISCUSSED,
+    ResultItemOut,
     SeqTurn,
     affirmed_evidence,
     amount_said,
@@ -59,9 +62,14 @@ def report(*items: dict[str, Any]) -> ReportOutcomeArgs:
     )
 
 
+def agent_rows(shown: list[ResultItemOut]) -> list[ResultItemOut]:
+    """The rows from the agent's report, without the ones added for brief items it skipped."""
+    return [row for row in shown if row.got != NOT_CONFIRMED]
+
+
 def rows(*items: dict[str, Any], details: OutcomeDetails | None = None, user_replied: bool = True):  # type: ignore[no-untyped-def]
-    return shown_result_items(
-        report(*items), BRIEF, TURNS, details or OutcomeDetails(), user_replied
+    return agent_rows(
+        shown_result_items(report(*items), BRIEF, TURNS, details or OutcomeDetails(), user_replied)
     )
 
 
@@ -127,7 +135,9 @@ def test_a_plain_yes_to_the_agents_question_about_the_row_is_evidence() -> None:
         ref={"kind": "extra"}, label="Ice pack", got="Ice pack included", status="as_asked",
         business_said="Yes.",
     )  # fmt: skip
-    (row,) = shown_result_items(report(ice_pack), BRIEF, ICE_PACK_YES, OutcomeDetails(), True)
+    (row,) = agent_rows(
+        shown_result_items(report(ice_pack), BRIEF, ICE_PACK_YES, OutcomeDetails(), True)
+    )
     assert (row.verified, row.evidence) == (True, [2])
 
 
@@ -270,9 +280,91 @@ def test_an_unverified_changed_row_is_left_out() -> None:
     assert rows(item(business_said=None)) == []
 
 
-@pytest.mark.parametrize("status", ["changed", "not_met", "extra"])
+@pytest.mark.parametrize("status", ["changed", "extra"])
 def test_unverified_rows_with_any_other_status_are_left_out(status: str) -> None:
     assert rows(item(status=status, business_said="They never said this.")) == []
+
+
+def test_an_unverified_not_met_row_for_something_outside_the_brief_is_left_out() -> None:
+    assert rows(item(ref={"kind": "extra"}, status="not_met", business_said=None)) == []
+    assert (
+        rows(item(ref={"kind": "preference", "index": 9}, status="not_met", business_said=None))
+        == []
+    )
+
+
+# The good resto call (2026-12-05): the window seat was asked for once, bundled with the
+# vegetarian question, and the business only answered about the salad.
+WINDOW_TURNS: list[SeqTurn] = [
+    (1, "agent", "8 PM works. Do you have vegetarian options, and could we get a window seat?"),
+    (2, "business", "We only have salad. Is that okay?"),
+    (3, "agent", "Salad is fine. So that's 8 PM on December sixth for 3, please."),
+    (4, "business", "Okay. See you then."),
+]
+WINDOW_BRIEF: dict[str, Any] = {
+    "constraints": [{"text": "Vegetarian options"}],
+    "preferences": [{"text": "Window seat"}],
+    "fallbacks": [{"text": "Within an hour of that time"}],
+}
+SALAD = {
+    "ref": {"kind": "constraint", "index": 0},
+    "label": "Vegetarian",
+    "got": "Salad only",
+    "status": "changed",
+    "approved_by": "user",
+    "business_said": "We only have salad.",
+}
+
+
+def test_a_not_met_preference_the_business_never_mentioned_is_shown_marked() -> None:
+    """Regression: the window seat row was hidden because there was nothing to quote."""
+    window = {
+        "ref": {"kind": "preference", "index": 0},
+        "label": "Window seat",
+        "got": "Not confirmed",
+        "status": "not_met",
+        "reason": "They didn't answer about the window seat.",
+    }
+    shown = shown_result_items(
+        report(SALAD, window), WINDOW_BRIEF, WINDOW_TURNS, OutcomeDetails(), True
+    )
+    assert [(r.label, r.asked, r.status, r.verified) for r in shown] == [
+        ("Vegetarian", "Vegetarian options", "changed", True),
+        ("Window seat", "Window seat", "not_met", False),
+    ]
+
+
+def test_a_brief_item_the_agent_skipped_gets_a_not_confirmed_row() -> None:
+    """Regression: the agent wrote no window seat row at all, and the request vanished."""
+    shown = shown_result_items(report(SALAD), WINDOW_BRIEF, WINDOW_TURNS, OutcomeDetails(), True)
+    assert shown[-1].model_dump() == {
+        "label": "Nice to have",
+        "asked": "Window seat",
+        "got": NOT_CONFIRMED,
+        "status": "not_met",
+        "reason": NOT_DISCUSSED,
+        "approved_by": None,
+        "cost_cents": None,
+        "evidence": [],
+        "verified": False,
+    }
+    # Fallbacks are alternatives, not requests: they get no row of their own.
+    assert len(shown) == 2
+
+
+def test_a_hidden_row_still_leaves_its_brief_item_on_the_page() -> None:
+    # The agent claimed a change with a made-up quote: hidden, but the must-have stays listed.
+    made_up = {**SALAD, "business_said": "Vegan menu is on us."}
+    shown = shown_result_items(report(made_up), WINDOW_BRIEF, WINDOW_TURNS, OutcomeDetails(), True)
+    assert [(r.label, r.asked, r.got) for r in shown] == [
+        ("Must-have", "Vegetarian options", NOT_CONFIRMED),
+        ("Nice to have", "Window seat", NOT_CONFIRMED),
+    ]
+
+
+def test_no_rows_are_added_without_a_report_or_a_brief() -> None:
+    assert shown_result_items(None, WINDOW_BRIEF, WINDOW_TURNS, OutcomeDetails(), True) == []
+    assert shown_result_items(report(), None, WINDOW_TURNS, OutcomeDetails(), True) == []
 
 
 def test_an_unverified_as_asked_row_is_shown_marked() -> None:

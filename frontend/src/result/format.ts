@@ -79,3 +79,12 @@ export function formatCents(cents: number): string {
 export function isChange(item: Pick<ResultItem, 'status'>): boolean {
   return item.status !== 'as_asked'
 }
+
+/**
+ * The gray tag on a row no transcript line backs. A "not met" row has nothing to quote when the
+ * business never brought the request up (a window seat nobody answered about), so it says that
+ * instead of suggesting the agent's claim couldn't be found.
+ */
+export function unverifiedTag(item: ResultItem): string {
+  return item.status === 'not_met' ? 'Not discussed on the call' : 'Not found in transcript'
+}

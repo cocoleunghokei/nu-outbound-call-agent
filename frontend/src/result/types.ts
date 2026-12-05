@@ -74,7 +74,7 @@ export interface ResultItem {
   costCents: number | null
   /** `seq` of the transcript lines that back this row, for "show in transcript" */
   evidence: number[]
-  /** False when no transcript line backs the row (only an `as_asked` row is shown then) */
+  /** False when no transcript line backs the row (only `as_asked` and brief `not_met` rows are shown then) */
   verified: boolean
 }
 
