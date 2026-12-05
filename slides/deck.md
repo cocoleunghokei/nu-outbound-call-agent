@@ -31,13 +31,13 @@ You're in class. The office only takes calls.
 | --- | --- | --- |
 | Wajo | Hangs up | No |
 | Gemini | Makes you take over, live | No |
-| Meta Muse | Nothing published | Unknown |
+| Meta Muse | Asks before big actions, not mid-call | No |
 | Instinct | Pushes through without asking | No |
 | **Voca** | **Pauses, pings you, keeps the line open** | **Yes, one tap** |
 
 Based on what each product publicly offers, Nov 2026.
 
-> **Notes:** Other AI callers exist, and they all hit the same wall: the moment they're missing something. Wajo hangs up. Gemini hands the call back to you, live, out loud. Meta Muse hasn't published how it handles it. Instinct just pushes through without asking, which is how you end up booked at the wrong time. Voca is the only one that pauses, asks you with one tap, and keeps the business on the line. We also don't lock you into a device, and you choose per field what it may share.
+> **Notes:** Other AI callers exist, and they all hit the same wall: the moment they're missing something. Wajo hangs up. Gemini hands the call back to you, live, out loud. Meta Muse checks with you before big actions, like sending an email or making a purchase, but it doesn't pause a live call to ask you. Instinct just pushes through without asking, which is how you end up booked at the wrong time. Voca is the only one that pauses, asks you with one tap, and keeps the business on the line. We also don't lock you into a device, and you choose per field what it may share.
 
 ---
 
