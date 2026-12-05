@@ -2,37 +2,33 @@
 <svg class="bg" aria-label="" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg"><defs><filter id="qdblur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="180"/></filter></defs><rect width="1920" height="1080" fill="#DCD5CB"/><g filter="url(#qdblur)"><circle cx="120" cy="40" r="380" fill="#E3A587" opacity="0.75"/><circle cx="1500" cy="980" r="440" fill="#B8C7D6" opacity="0.7"/></g></svg>
 <p class="hdr-l">Voca</p>
 <p class="hdr-r">How it decides</p>
-<h2 class="title">It asks you only when it should.</h2>
-<div class="timeline">
-<hr class="tl-line">
-<x-shape kind="ellipse" class="tl-dot" style="left:156px; top:311px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot" style="left:489px; top:311px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot key" style="left:814px; top:303px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot key" style="left:1147px; top:303px"></x-shape>
-<x-shape kind="ellipse" class="tl-dot" style="left:1488px; top:311px"></x-shape>
-<div class="step" style="left:6px; top:60px; --i:0"><p class="step-num">01</p><h3 class="step-title">The business offers</h3><p class="step-text">“Thursday at 4pm, would that work?”</p></div>
-<div class="step" style="left:339px; top:362px; --i:1"><p class="step-num">02</p><h3 class="step-title">It writes it down</h3><p class="step-text">Date, time and party size, as data a program can check.</p></div>
-<div class="step" style="left:647px; top:60px; width:370px; --i:2"><p class="step-num">03</p><h3 class="step-title key">Two gates</h3><p class="step-text">Money, or a detail you marked “ask me first”? It asks you.</p></div>
-<div class="step" style="left:965px; top:362px; width:400px; --i:3"><p class="step-num">04</p><h3 class="step-title key">Four checks</h3><p class="step-text">Your rules, your fallbacks, your brief, understood? High, Medium or Low.</p></div>
-<div class="step" style="left:1338px; top:60px; --i:4"><p class="step-num">05</p><h3 class="step-title">Code checks it</h3><p class="step-text">A yes that breaks your rules is refused before it counts.</p></div>
+<h2 class="title">The AI talks. Code checks every decision.</h2>
+<div class="split">
+<p class="claim">12 checks before anything counts.</p>
+<div class="points four">
+<div class="point"><h3 class="point-title">Fits your rules</h3><p class="point-text">Meets every rule you typed, or a fallback it names. Nothing missing.</p></div>
+<div class="point"><h3 class="point-title">Needs your OK</h3><p class="point-text">Money, never-agree items and anything new go to you.</p></div>
+<div class="point"><h3 class="point-title">Checks with you, doesn’t guess</h3><p class="point-text">One counter-offer, then it checks with you.</p></div>
+<div class="point"><h3 class="point-title">Reports only what was said</h3><p class="point-text">Every date and name in your summary must match the call or your request. “Booked” needs the business’s own words.</p></div>
 </div>
-<aside>- Why it matters: the agent should ask you only when it actually needs you. If it asked about everything it would be no use while you’re in a lecture; if it asked about nothing it would book things you’d never agree to.
+</div>
+<aside>- What the slide says: the AI does the talking, but every decision it makes (accept, counter-offer, ask you, end the call) goes through plain code first. If a check fails, the decision doesn’t count and the AI is told what to do instead. That costs a few seconds of silence.
 
-- Step 1, it writes the offer down: before saying anything back, the agent calls a tool that records the offer as data (date, time, party size, person). This “tool first, words second” rule exists because a spoken yes used to reach the business without any check.
+- Why: in testing, the AI said “yes, that works” before writing anything down, and it counted 3pm as “before 3pm”. So now it writes every offer down first, and code does the comparing.
 
-- Step 2, two gates that always ask you: does it need a detail you marked “ask me first”, such as a date of birth? Does it involve money, a deposit, a fee or something you said never to agree to? If either is yes, it pings you, whatever else is true. “Ask me first” values are never given to the AI, so it can’t share them by mistake.
+- How it sorts an offer: before any check runs, the AI puts each offer in one of three tiers, and each tier has one action. High: every rule is met, so it acts on its own. Medium: every rule is met but a preference is missed, so it acts and tells you, for example “Booked 7pm. No window seat, patio only.” Low: a rule is broken with no fallback, something is missing, or it didn’t understand. It asks the business to repeat (up to twice), or turns the offer down once and asks for something that fits; if that fails, it asks you.
 
-- Step 3, four checks: does the offer meet every hard rule you set; does it match one of your fallbacks; can it answer from your brief without making anything up; did it understand what was said? If it didn’t understand, it asks the business to repeat, up to twice.
+- The 12 checks, in the four groups on the slide. Each one stops the decision when:
+  - Fits your rules: (1) the offer breaks a rule you typed; (2) it takes a fallback without naming which one, or the offer doesn’t fit it; (3) the offer leaves out something your rules need, such as the time.
+  - Needs your OK: (4) the business mentioned a deposit, fee or card hold and you haven’t said yes; (5) for a never-agree item like “no nuts”, the business hasn’t clearly said the offer isn’t that; (6) the business offered something your brief doesn’t cover.
+  - Checks with you, doesn’t guess: (7) it tries a second counter-offer before asking you; (8) it counters an offer that already fits; (9) it asks you about an offer that already fits; (10) it ends with “needs follow-up” without having asked you.
+  - Reports only what was said: (11) the date is not the day you asked for or one the business named; (12) the staff name is one the business never said.
 
-- The result is a tier, not a number. High: it acts on its own. Medium: every rule is met but a preference is missed, so it acts and flags it, for example “Booked 7pm. No window seat, patio only.” Low: a rule is broken with no fallback, information is missing, or it still didn’t understand; it turns the offer down once and asks for something that fits, and if that fails it asks you. The “confidence score” in our docs is these three tiers, each tied to one action.
+- After the call, a separate check decides the outcome you see. A call is marked “Booked” only if the business’s own words back it up: a confirmation number, or the agreed date and time said together. A question (“7:30?”) or a line with a refusal in it doesn’t count. When in doubt, it’s marked “Needs follow-up”.
 
-- Step 4, code checks the action before it counts: the agent’s words go straight to the phone, but its decisions arrive as tool calls, and the backend checks each one in plain Python before recording it. An accept is refused if the offer breaks one of your rules (3pm is not “before 3pm”), if the business mentioned money after your last yes, or if the booking would rest on a detail the offer left out. A fallback must name which of your fallbacks it is and actually fit it. A never-agree item such as “no nuts” needs the business’s own words saying the offer isn’t that.
+- Your word changes things: a yes to a question, or a typed instruction like “4pm is fine too”, lets the rule checks step aside. A typed instruction never unlocks money.
 
-- The same code also refuses a ping when the offer already fits your rules, so you aren’t asked about something it could have handled.
+- Separately, details you marked “ask me first” are never given to the AI at all, so it can’t say them by mistake.
 
-- What a refusal does: the action isn’t recorded, and the agent gets a message saying what to do instead, which it corrects in the same turn. The cost is a few seconds of extra silence on the call.
-
-- Where your word changes things: a yes to a ping, or an instruction you type mid-call (“4pm is fine too”), lets an action through the rule checks. A typed instruction never unlocks money; only your yes to a ping about it does.
-
-- Sources: backend/app/calls/prompt.py (the six questions and the tiers), scoring.py (offer against rules), gates.py and decisions.py (the checks), ask.py.</aside>
+- Sources: backend/app/calls/gates.py, decisions.py, scoring.py, backend/app/postcall/decide.py; backend/evals/incall/notes/ISSUES.md.</aside>
 </section>
